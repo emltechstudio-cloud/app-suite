@@ -39,9 +39,9 @@ The existing Youniversity app files are copied into `youniversity/`, with the ne
 
 ## Domain and deployment
 
-The root `CNAME` contains `apps.emltechstudio.space`. GitHub Pages has not been enabled, no deployment has been published, and DNS has not been changed. The CNAME file alone does not publish the site; Pages settings and the DNS record still need to be configured. Pages access for a private repository depends on the GitHub plan.
+The root `CNAME` contains `apps.emltechstudio.space`. GitHub Pages is enabled from the `main` branch and the custom domain is live at [apps.emltechstudio.space](https://apps.emltechstudio.space/). The root `CNAME` preserves the custom-domain mapping.
 
-All original app repositories and the existing main website remain untouched. The copied apps still need production testing on the new hostname before the domain is switched over.
+All original app repositories and the existing main website remain untouched. The official website links to this canonical App Suite domain, while the legacy `/app-suite.html` route remains as a compatibility bridge.
 
 ## Local preview
 
