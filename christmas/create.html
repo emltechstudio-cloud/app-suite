@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#281525">
+  <meta name="description" content="Personalize your EML Christmas Studio greeting and export it to share.">
+  <meta name="robots" content="noindex,follow">
+  <link rel="icon" href="./assets/icon.png" type="image/png">
+  <link rel="apple-touch-icon" href="./assets/icon.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <title>Make it yours | EML Christmas Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./create.css">
+</head>
+<body>
+  <header class="app-topbar">
+    <a class="back-link" href="./" aria-label="Back to the template gallery"><span aria-hidden="true">←</span><span>All designs</span></a>
+    <a class="app-brand" href="./" aria-label="EML Christmas Studio"><img src="./assets/ets-logo.png" alt="EML Tech Studio" width="100" height="36"><span>CHRISTMAS STUDIO</span></a>
+    <a class="install-link" href="./install.html">Install app <span aria-hidden="true">↗</span></a>
+  </header>
+  <main class="editor-shell">
+    <div class="editor-heading">
+      <div><p class="eyebrow"><span class="eyebrow-dot"></span> YOUR CREATION · JUST FOR THIS DEVICE</p><h1 id="page-title">Make it <em>yours.</em></h1><p class="heading-copy" id="page-description">A few good words are all it takes. Your preview updates as you go.</p></div>
+      <div class="stepper" aria-label="Creation steps"><span class="step active" data-step-indicator="1"><b>1</b> Personalize</span><i></i><span class="step" data-step-indicator="2"><b>2</b> Share</span></div>
+    </div>
+
+    <section id="personalize-step" class="work-panel" aria-labelledby="personalize-title">
+      <div class="form-panel">
+        <div class="panel-kicker">01 / THE PERSONAL TOUCH</div>
+        <h2 id="personalize-title">Put it into<br><em>your own words.</em></h2>
+        <p class="form-intro">Keep it short, keep it yours. You can always go back and change it.</p>
+        <form id="personalization-form">
+          <div class="field-group"><label for="sender-field" id="sender-label">From</label><input id="sender-field" name="sender" maxlength="48" autocomplete="name" placeholder="Your name or business"><span class="field-hint">A name, team or business.</span></div>
+          <div class="field-group"><div class="label-row"><label for="message-field">Your message</label><span id="message-count">0 / 180</span></div><textarea id="message-field" name="message" maxlength="180" rows="4" placeholder="A simple, heartfelt note…"></textarea><span class="field-hint">A few lines look best on your design.</span></div>
+          <div class="field-group"><label for="logo-field">Add a logo <span class="optional">OPTIONAL</span></label><label class="file-picker" for="logo-field"><span id="logo-name">Choose an image from this device</span><b>Browse</b><input id="logo-field" type="file" accept="image/png,image/jpeg,image/webp"></label><button class="clear-logo" type="button" id="clear-logo" hidden>Remove image</button></div>
+          <div class="privacy-note"><span aria-hidden="true">✦</span><p>Your words and images stay on this device. Nothing is uploaded.</p></div>
+          <div class="form-actions"><button class="button button-primary" id="continue-button" type="button">Preview & share <span aria-hidden="true">→</span></button><a class="text-link" href="./">Choose another design</a></div>
+        </form>
+      </div>
+      <aside class="preview-panel" aria-label="Live greeting preview">
+        <div class="preview-topline"><span>LIVE PREVIEW</span><span class="live-indicator"><i></i> ON THIS DEVICE</span></div>
+        <div class="canvas-wrap"><canvas id="preview-canvas" width="720" height="1280" aria-label="Preview of your personalized greeting"></canvas></div>
+        <div class="preview-meta"><div><span class="meta-label">YOUR DESIGN</span><strong id="selected-title">A Season of Thanks</strong></div><span class="format-chip" id="format-chip">MOTION · 9:16</span></div>
+        <p class="preview-tip">Tip: shorter messages give your design more room to breathe.</p>
+      </aside>
+    </section>
+
+    <section id="share-step" class="share-panel" aria-labelledby="share-title" hidden>
+      <div class="share-copy"><p class="panel-kicker">02 / READY WHEN YOU ARE</p><h2 id="share-title">That’s the <em>feeling.</em></h2><p id="share-description">Your finished greeting is ready to leave the studio. Download it or share it from your device.</p><div class="share-meta"><span class="share-check" aria-hidden="true">✓</span><span><b id="share-format">Vertical greeting</b><small id="share-detail">Made on this device · no account needed</small></span></div><div class="share-actions"><button id="download-button" class="button button-primary full" type="button">Download greeting <span aria-hidden="true">↓</span></button><button id="share-button" class="button button-secondary full" type="button">Share from device <span aria-hidden="true">↗</span></button><button id="edit-button" class="button button-quiet full" type="button">← Back to my message</button><div id="export-message" class="export-message" role="status" aria-live="polite"></div></div></div>
+      <div class="final-preview"><div class="final-preview-label">YOUR FINISHED DESIGN</div><div class="final-canvas-wrap"><canvas id="final-canvas" width="720" height="1280" aria-label="Final greeting preview"></canvas></div><span class="final-device-note">Ready to share anywhere.</span></div>
+    </section>
+  </main>
+  <footer class="app-footer"><span>EML CHRISTMAS STUDIO</span><span>Made with care · <a href="https://emltechstudio.space/">EML Tech Studio</a></span></footer>
+  <script type="module" src="./create.js"></script>
+</body>
+</html>

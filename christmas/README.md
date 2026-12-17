@@ -1,6 +1,6 @@
 # EML Christmas Studio
 
-A static, mobile-first Christmas and New Year creative studio from EML Tech Studio, promoted from the official studio website and App Suite.
+A static, mobile-first Christmas and New Year greeting app from EML Tech Studio.
 
 ## Run locally
 
@@ -10,14 +10,20 @@ python3 -m http.server 3000 --bind 0.0.0.0
 
 Open `http://localhost:3000`.
 
-## Current release
+## Product flow
 
-The studio includes a premium product homepage, five independent video templates, five card templates, three poster templates and a coming-soon festive asset shelf. Users can filter the catalogue by All festive, Christmas or New Year, personalize names and messages, add a local logo where supported, preview the result on canvas and export a video or PNG without an account.
+The gallery at `index.html` is the discoverable, shareable entry point. It presents a deliberately small collection of 12 designs: five animated vertical greetings, five cards and two portrait posters. Visitors can filter by format or occasion; campaign links can open the Christmas or New Year card subset directly.
 
-Video export depends on the browser's MediaRecorder implementation. The UI reports the actual format instead of promising MP4 universally. User images remain local to the browser, and the app has no required backend or analytics dependency.
+Choosing a design opens `create.html?template=<id>`, a dedicated, installable-app-style editor. It has a live local preview and two simple steps: personalize a sender name/message (plus an optional local logo), then review, download or share the result. Motion designs export as MP4 or WebM where supported; cards and posters export as 4:5 PNGs. Nothing is uploaded and no account is required. If video recording is unavailable, the editor offers a PNG preview fallback.
 
-The public route is `https://apps.emltechstudio.space/christmas/`. Its page declares that canonical URL and uses `assets/christmas-studio-social-og.jpg` for Open Graph and Twitter previews. The same preview image is used in the December promotion on the official studio website.
+Four compressed, text-free seasonal scenes in `assets/` provide the artwork. Template copy is drawn dynamically over the artwork so greetings remain personal and editable. The EML signature is retained in exports.
+
+## PWA and deployment
+
+The app has no required backend or analytics dependency. `sw.js` caches the gallery, dedicated editor, artwork and styles in `eml-christmas-studio-v5`; the manifest starts the PWA at the gallery. The install page is `install.html`.
+
+The public gallery route is `https://apps.emltechstudio.space/christmas/`. It declares that canonical URL and uses `assets/christmas-studio-social-og.jpg` for Open Graph and Twitter previews. The official site campaign links to the gallery and directly to the card filters.
 
 ## Template contract
 
-Each template is represented in `templates.js` by a manifest and renderer function. A new template declares its metadata, editable fields, duration and `render(ctx, time, values, width, height)` function without changing the export engine. The controller owns catalogue filtering, personalization, preview timing and download/share fallbacks.
+Each entry in `templates.js` declares its id, name, format category, description, occasion, art background, format/duration, suggested message and `render(ctx, time, values, width, height)` function. Add a new design by adding a manifest entry and renderer; the editor handles dimensions, live preview and export.

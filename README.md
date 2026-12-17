@@ -31,6 +31,8 @@ christmas/
 
 The six app folders were copied from their existing repositories without rewriting their app code. `youniversity/install.html` is the only new app-specific page; the copied Youniversity source did not have a dedicated install page. The suite's root homepage is a separate catalogue page; it retains the existing catalogue API lookup and analytics calls, with static app-card content if the API is unavailable.
 
+**EML Christmas Studio** is a first-party seasonal app in `christmas/`. Its public entry is a curated 12-design gallery; each choice opens a separate, installable-style editor for local personalization, preview and export. Its distinct artwork, service-worker cache and install flow are documented in [`christmas/README.md`](christmas/README.md).
+
 **MyShub** remains listed in the App Suite but its source folder is not copied into this repository. The card opens the existing app at [myshub.site](https://myshub.site) and links to its existing install page at [myshub.site/install.html](https://myshub.site/install.html). Its original repository and live app are untouched.
 
 **My Shop** (`myshop`) is not included here and remains untouched as a separate project.

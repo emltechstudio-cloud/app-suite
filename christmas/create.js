@@ -1,0 +1,148 @@
+import { getTemplate, renderTemplate } from './templates.js';
+
+const qs = new URLSearchParams(location.search);
+const template = getTemplate(qs.get('template'));
+const canvas = document.getElementById('preview-canvas');
+const finalCanvas = document.getElementById('final-canvas');
+const ctx = canvas.getContext('2d');
+const finalCtx = finalCanvas.getContext('2d');
+const messageInput = document.getElementById('message-field');
+const senderInput = document.getElementById('sender-field');
+const messageCount = document.getElementById('message-count');
+const exportMessage = document.getElementById('export-message');
+const videoMode = template.category === 'video';
+const width = videoMode ? 720 : 960;
+const height = videoMode ? 1280 : 1200;
+const fallbackName = template.category === 'poster' ? 'You' : template.category === 'card' && template.id === 'business-card' ? 'Your Business' : 'Your Name';
+const state = { name: fallbackName, message: template.sampleMessage || '', logoImage: null, lastBlob: null, lastMime: '', lastFilename: '' };
+let previewFrame = 0;
+let currentStep = 1;
+
+for (const target of [canvas, finalCanvas]) { target.width = width; target.height = height; }
+document.getElementById('selected-title').textContent = template.name;
+document.getElementById('page-description').textContent = template.description;
+document.title = `${template.name} | EML Christmas Studio`;
+document.getElementById('format-chip').textContent = videoMode ? 'MOTION · 9:16' : `${template.category.toUpperCase()} · 4:5`;
+document.getElementById('share-format').textContent = videoMode ? 'Vertical greeting video' : `${template.category === 'card' ? 'Shareable card' : 'Portrait poster'} · 4:5 PNG`;
+document.getElementById('share-detail').textContent = videoMode ? `${template.duration} seconds · Made on this device` : 'High-resolution PNG · Made on this device';
+document.getElementById('download-button').innerHTML = videoMode ? 'Download greeting video <span aria-hidden="true">↓</span>' : 'Download greeting PNG <span aria-hidden="true">↓</span>';
+senderInput.placeholder = template.category === 'card' && template.id === 'business-card' ? 'Your business or team' : 'Your name or business';
+senderInput.value = state.name;
+messageInput.value = state.message;
+messageCount.textContent = `${messageInput.value.length} / 180`;
+
+function draw(time = 0, targetCtx = ctx) { renderTemplate(template, targetCtx, time, state, width, height); }
+function update() {
+  state.lastBlob = null; state.lastFilename = ''; state.lastMime = '';
+  exportMessage.textContent = '';
+  state.name = senderInput.value.trim() || fallbackName;
+  state.message = messageInput.value.trim() || template.sampleMessage;
+  messageCount.textContent = `${messageInput.value.length} / 180`;
+  draw();
+  if (currentStep === 2) draw(0, finalCtx);
+}
+function startPreview() {
+  cancelAnimationFrame(previewFrame);
+  if (!videoMode || currentStep !== 1) { draw(0); return; }
+  const start = performance.now();
+  const loop = now => {
+    if (currentStep !== 1) return;
+    const t = ((now - start) / 1000) % template.duration;
+    draw(t); previewFrame = requestAnimationFrame(loop);
+  };
+  previewFrame = requestAnimationFrame(loop);
+}
+function setStep(step) {
+  currentStep = step;
+  document.getElementById('personalize-step').hidden = step !== 1;
+  document.getElementById('share-step').hidden = step !== 2;
+  document.querySelectorAll('[data-step-indicator]').forEach(node => {
+    const active = Number(node.dataset.stepIndicator) === step;
+    node.classList.toggle('active', active);
+    node.setAttribute('aria-current', active ? 'step' : 'false');
+  });
+  if (step === 2) { cancelAnimationFrame(previewFrame); draw(0, finalCtx); }
+  else startPreview();
+  window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+}
+function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a'); link.href = url; link.download = filename; link.rel = 'noopener'; link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+function mimeType() {
+  if (!window.MediaRecorder) return '';
+  return ['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(type => MediaRecorder.isTypeSupported(type)) || '';
+}
+function extension(mime) { return mime.includes('mp4') ? 'mp4' : 'webm'; }
+function exportImage() {
+  draw(0, finalCtx);
+  finalCanvas.toBlob(blob => {
+    if (!blob) { exportMessage.textContent = 'This browser could not create the image. Try a current version of Chrome or Safari.'; return; }
+    state.lastBlob = blob; state.lastMime = 'image/png'; state.lastFilename = `eml-christmas-${template.id}.png`;
+    downloadBlob(blob, state.lastFilename); exportMessage.textContent = 'Your PNG is downloaded and ready to send.';
+  }, 'image/png');
+}
+async function exportVideo() {
+  const mime = mimeType();
+  if (!canvas.captureStream || !mime) {
+    draw(0, finalCtx); finalCanvas.toBlob(blob => {
+      if (!blob) { exportMessage.textContent = 'Video export is not available in this browser. Try Chrome on Android or desktop.'; return; }
+      state.lastBlob = blob; state.lastMime = 'image/png'; state.lastFilename = `eml-christmas-${template.id}-preview.png`;
+      downloadBlob(blob, state.lastFilename); exportMessage.textContent = 'This browser cannot export video here, so we saved a shareable PNG preview instead.';
+    }, 'image/png');
+    return;
+  }
+  document.getElementById('download-button').disabled = true;
+  document.getElementById('edit-button').disabled = true;
+  document.getElementById('share-button').disabled = true;
+  exportMessage.textContent = `Making your ${template.duration}-second greeting on this device…`;
+  const chunks = []; const stream = canvas.captureStream(30);
+  let recorder;
+  try { recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 3500000 }); }
+  catch (_) { stream.getTracks().forEach(track => track.stop()); document.getElementById('download-button').disabled = false; document.getElementById('edit-button').disabled = false; document.getElementById('share-button').disabled = false; exportMessage.textContent = 'Video export is not supported by this browser.'; return; }
+  const started = performance.now();
+  recorder.ondataavailable = event => { if (event.data.size) chunks.push(event.data); };
+  recorder.onerror = () => { stream.getTracks().forEach(track => track.stop()); document.getElementById('download-button').disabled = false; document.getElementById('edit-button').disabled = false; document.getElementById('share-button').disabled = false; exportMessage.textContent = 'The video export did not finish. Your preview is still here—please try again.'; startPreview(); };
+  recorder.onstop = () => {
+    stream.getTracks().forEach(track => track.stop());
+    const blob = new Blob(chunks, { type: mime });
+    if (!blob.size) { exportMessage.textContent = 'No video data was created. Please try again.'; document.getElementById('download-button').disabled = false; document.getElementById('edit-button').disabled = false; document.getElementById('share-button').disabled = false; startPreview(); return; }
+    state.lastBlob = blob; state.lastMime = mime; state.lastFilename = `eml-christmas-${template.id}.${extension(mime)}`;
+    downloadBlob(blob, state.lastFilename); exportMessage.textContent = `Your ${extension(mime).toUpperCase()} is downloaded and ready to send.`;
+    document.getElementById('download-button').disabled = false; document.getElementById('edit-button').disabled = false; document.getElementById('share-button').disabled = false; startPreview();
+  };
+  recorder.start();
+  const capture = now => {
+    const elapsed = (now - started) / 1000; draw(Math.min(elapsed, template.duration));
+    if (elapsed < template.duration) requestAnimationFrame(capture); else setTimeout(() => { if (recorder.state !== 'inactive') recorder.stop(); }, 180);
+  };
+  requestAnimationFrame(capture);
+}
+async function shareFile() {
+  if (!state.lastBlob) { exportMessage.textContent = videoMode ? 'Download your video first; then share the file from your device.' : 'Download your PNG first; then share the file from your device.'; return; }
+  const file = new File([state.lastBlob], state.lastFilename, { type: state.lastMime });
+  if (navigator.canShare?.({ files: [file] }) && navigator.share) {
+    try { await navigator.share({ files: [file], title: template.name, text: 'Made with EML Christmas Studio' }); exportMessage.textContent = 'Share sheet opened.'; return; }
+    catch (error) { if (error?.name === 'AbortError') { exportMessage.textContent = 'Share cancelled. Your download is still ready.'; return; } }
+  }
+  downloadBlob(state.lastBlob, state.lastFilename); exportMessage.textContent = 'Direct sharing is not available here, so we downloaded the file again for you.';
+}
+
+senderInput.addEventListener('input', update);
+messageInput.addEventListener('input', update);
+document.getElementById('continue-button').addEventListener('click', () => { update(); setStep(2); });
+document.getElementById('edit-button').addEventListener('click', () => setStep(1));
+document.getElementById('download-button').addEventListener('click', () => videoMode ? exportVideo() : exportImage());
+document.getElementById('share-button').addEventListener('click', shareFile);
+document.getElementById('logo-field').addEventListener('change', event => {
+  const file = event.currentTarget.files?.[0]; if (!file) return;
+  if (file.size > 6 * 1024 * 1024) { exportMessage.textContent = 'That logo is over 6 MB. Choose a smaller image to keep everything quick.'; event.currentTarget.value = ''; return; }
+  const reader = new FileReader();
+  reader.onload = () => { const image = new Image(); image.onload = () => { state.logoImage = image; document.getElementById('logo-name').textContent = file.name; document.getElementById('clear-logo').hidden = false; update(); }; image.src = reader.result; };
+  reader.readAsDataURL(file);
+});
+document.getElementById('clear-logo').addEventListener('click', () => { state.logoImage = null; document.getElementById('logo-field').value = ''; document.getElementById('logo-name').textContent = 'Choose an image from this device'; document.getElementById('clear-logo').hidden = true; update(); });
+window.addEventListener('eml-art-ready', () => { draw(); if (currentStep === 2) draw(0, finalCtx); });
+update(); startPreview();
+if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));

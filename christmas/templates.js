@@ -1,38 +1,189 @@
 const TAU = Math.PI * 2;
-const clamp = (value, min = 0, max = 1) => Math.max(min, Math.min(max, value));
-const ease = value => value < .5 ? 2 * value * value : 1 - Math.pow(-2 * value + 2, 2) / 2;
-const wrapText = (ctx, text, maxWidth) => { const words = String(text || '').trim().split(/\s+/).filter(Boolean); const lines = []; let line = ''; words.forEach(word => { const next = line ? `${line} ${word}` : word; if (ctx.measureText(next).width > maxWidth && line) { lines.push(line); line = word; } else line = next; }); if (line) lines.push(line); return lines.slice(0, 4); };
-const centeredLines = (ctx, lines, x, y, gap) => lines.forEach((line, index) => ctx.fillText(line, x, y + index * gap));
-const drawStars = (ctx, w, h, color, count = 20, offset = 0) => { ctx.fillStyle = color; for (let i = 0; i < count; i += 1) { const x = (Math.sin(i * 87.3 + offset) * .5 + .5) * w; const y = (Math.cos(i * 41.7 + offset * .7) * .5 + .5) * h; const r = i % 4 === 0 ? 3 : 1.3; ctx.globalAlpha = .18 + (i % 5) * .08; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); } ctx.globalAlpha = 1; };
-const drawSignature = (ctx, w, h, light = false) => { ctx.fillStyle = light ? 'rgba(255,255,255,.68)' : 'rgba(38,22,48,.62)'; ctx.font = '600 15px "DM Sans", sans-serif'; ctx.textAlign = 'center'; ctx.fillText('Christmas + New Year · EML Tech Studio', w / 2, h - 34); };
-const drawLogo = (ctx, values, x, y, size) => { if (!values.logoSrc) return; const image = values.logoImage; if (!image || !image.complete) return; ctx.save(); ctx.globalAlpha = .92; ctx.drawImage(image, x - size / 2, y - size / 2, size, size); ctx.restore(); };
-const drawPine = (ctx, x, y, scale = 1, color = '#173e31') => { ctx.save(); ctx.translate(x, y); ctx.scale(scale, scale); ctx.fillStyle = color; ctx.beginPath(); ctx.moveTo(0, -210); ctx.lineTo(-76, -35); ctx.lineTo(-28, -35); ctx.lineTo(-105, 52); ctx.lineTo(-38, 52); ctx.lineTo(-132, 145); ctx.lineTo(132, 145); ctx.lineTo(38, 52); ctx.lineTo(105, 52); ctx.lineTo(28, -35); ctx.lineTo(76, -35); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#a16a3f'; ctx.fillRect(-14, 132, 28, 50); ctx.restore(); };
-function renderAurora(ctx, t, values, w, h) { const reveal = ease(clamp(t / 1.35)); const bg = ctx.createLinearGradient(0, 0, w, h); bg.addColorStop(0, '#861f3b'); bg.addColorStop(.52, '#4a1830'); bg.addColorStop(1, '#171126'); ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h); drawStars(ctx, w, h, '#fff7df', 34, t); ctx.save(); ctx.globalAlpha = .2; ctx.fillStyle = '#f4bd77'; ctx.beginPath(); ctx.arc(w * .5, h * .24, 160 + Math.sin(t) * 5, 0, TAU); ctx.fill(); ctx.globalAlpha = 1; ctx.fillStyle = '#f4bd77'; ctx.beginPath(); ctx.arc(w * .5, h * .24, 96, 0, TAU); ctx.fill(); ctx.restore(); drawPine(ctx, w * .22, h * .84, .65, '#173e31'); drawPine(ctx, w * .82, h * .87, .84, '#173e31'); ctx.fillStyle = '#fff1d5'; ctx.textAlign = 'center'; ctx.globalAlpha = reveal; ctx.font = '700 17px "DM Sans", sans-serif'; ctx.fillText('A SEASON OF', w / 2, h * .45 - (1 - reveal) * 18); ctx.globalAlpha = 1; ctx.font = '600 79px "Playfair Display", Georgia, serif'; ctx.fillText('Thanks', w / 2, h * .54 - (1 - reveal) * 15); ctx.fillStyle = '#f8dfd1'; ctx.font = '400 25px "DM Sans", sans-serif'; centeredLines(ctx, wrapText(ctx, values.message, w * .68), w / 2, h * .61, 34); drawLogo(ctx, values, w / 2, h * .79, 70); ctx.fillStyle = '#f6ceb0'; ctx.font = '600 20px "DM Sans", sans-serif'; ctx.fillText(values.name || 'Your Name', w / 2, h * .84); drawSignature(ctx, w, h, true); }
-function renderHearth(ctx, t, values, w, h) { const reveal = ease(clamp(t / 1.2)); ctx.fillStyle = '#ead1ad'; ctx.fillRect(0, 0, w, h); const glow = ctx.createRadialGradient(w * .5, h * .25, 30, w * .5, h * .25, 500); glow.addColorStop(0, '#fff5d9'); glow.addColorStop(1, '#a9444a'); ctx.fillStyle = glow; ctx.fillRect(0, 0, w, h); drawStars(ctx, w, h, '#fff9ec', 25, t + 2); drawPine(ctx, w * .2, h * .8, .54, '#194837'); drawPine(ctx, w * .8, h * .82, .58, '#194837'); ctx.fillStyle = '#fff6e7'; ctx.textAlign = 'center'; ctx.globalAlpha = reveal; ctx.font = '500 20px "DM Sans", sans-serif'; ctx.fillText('HOME FOR CHRISTMAS', w / 2, h * .32 - (1 - reveal) * 22); ctx.globalAlpha = 1; ctx.fillStyle = '#582036'; ctx.font = '600 73px "Playfair Display", Georgia, serif'; ctx.fillText('Dear', w / 2, h * .42); ctx.fillStyle = '#fff7ea'; ctx.font = '600 72px "Playfair Display", Georgia, serif'; ctx.fillText(values.name || 'Friend', w / 2, h * .51); ctx.fillStyle = '#fff3db'; ctx.font = '400 25px "DM Sans", sans-serif'; centeredLines(ctx, wrapText(ctx, values.message, w * .7), w / 2, h * .61, 34); drawSignature(ctx, w, h, true); }
-function renderConfetti(ctx, t, values, w, h) { const pulse = 1 + Math.sin(t * 3) * .025; ctx.fillStyle = '#0e3e3b'; ctx.fillRect(0, 0, w, h); const g = ctx.createLinearGradient(0, 0, w, h); g.addColorStop(0, 'rgba(31,132,118,.75)'); g.addColorStop(.55, 'rgba(14,62,59,0)'); g.addColorStop(1, 'rgba(207,78,68,.78)'); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h); drawStars(ctx, w, h, '#fff2d3', 38, t * 2); const colors = ['#c5e6bd','#d9574e','#f7cc83','#fff5e5']; for (let i = 0; i < 22; i += 1) { const x = (i * 111 + t * (i % 3 + 1) * 24) % w; const y = (i * 157 + t * 42) % h; ctx.save(); ctx.translate(x, y); ctx.rotate(t + i); ctx.fillStyle = colors[i % colors.length]; ctx.fillRect(-5, -13, 10, 26); ctx.restore(); } ctx.save(); ctx.translate(w / 2, h * .43); ctx.scale(pulse, pulse); ctx.fillStyle = '#fff6e6'; ctx.textAlign = 'center'; ctx.font = '800 19px "DM Sans", sans-serif'; ctx.fillText('MERRY LITTLE', 0, -78); ctx.font = '600 79px "Playfair Display", Georgia, serif'; ctx.fillStyle = '#f7cc83'; ctx.fillText('Moment', 0, 2); ctx.restore(); ctx.fillStyle = '#fff5e5'; ctx.font = '500 27px "DM Sans", sans-serif'; centeredLines(ctx, wrapText(ctx, values.message, w * .72), w / 2, h * .62, 35); ctx.fillStyle = '#c5e6bd'; ctx.font = '700 21px "DM Sans", sans-serif'; ctx.fillText(values.name || 'Your Name', w / 2, h * .79); drawSignature(ctx, w, h, true); }
-function renderCandlelight(ctx, t, values, w, h) { const rise = ease(clamp(t / 1.4)); ctx.fillStyle = '#152f2d'; ctx.fillRect(0, 0, w, h); const glow = ctx.createRadialGradient(w * .5, h * .37, 10, w * .5, h * .37, 330); glow.addColorStop(0, '#ffd783'); glow.addColorStop(.25, 'rgba(210,120,62,.62)'); glow.addColorStop(1, 'rgba(21,47,45,0)'); ctx.fillStyle = glow; ctx.fillRect(0, 0, w, h); drawStars(ctx, w, h, '#f7e5b8', 22, t); drawPine(ctx, w * .13, h * .82, .72, '#0b2825'); drawPine(ctx, w * .87, h * .82, .72, '#0b2825'); ctx.fillStyle = '#f9e8be'; ctx.textAlign = 'center'; ctx.globalAlpha = rise; ctx.font = '600 66px "Playfair Display", Georgia, serif'; ctx.fillText('Peace', w / 2, h * .46); ctx.font = '500 30px "DM Sans", sans-serif'; ctx.fillText('for the season ahead', w / 2, h * .54); ctx.globalAlpha = 1; ctx.fillStyle = '#fff2d3'; ctx.font = '400 24px "DM Sans", sans-serif'; centeredLines(ctx, wrapText(ctx, values.message, w * .7), w / 2, h * .65, 33); ctx.fillStyle = '#e6b870'; ctx.font = '700 21px "DM Sans", sans-serif'; ctx.fillText(values.name || 'Your Name', w / 2, h * .8); drawSignature(ctx, w, h, true); }
-function renderFireworks(ctx, t, values, w, h) { const reveal = ease(clamp(t / 1.1)); ctx.fillStyle = '#111b3b'; ctx.fillRect(0, 0, w, h); const sky = ctx.createLinearGradient(0, 0, 0, h); sky.addColorStop(0, '#102654'); sky.addColorStop(1, '#31142e'); ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h); drawStars(ctx, w, h, '#fff4ca', 40, t); const bursts = [[w*.23,h*.3,'#f7c86a'],[w*.76,h*.26,'#e96c5d'],[w*.5,h*.2,'#8ce7d9']]; bursts.forEach(([x,y,color], index) => { ctx.save(); ctx.translate(x,y); ctx.strokeStyle = color; ctx.fillStyle = color; ctx.globalAlpha = .35 + .5 * clamp(t / 2); for(let i=0;i<14;i++){const a=i*TAU/14; const r=42+Math.sin(t*2+index)*6; ctx.beginPath();ctx.moveTo(Math.cos(a)*12,Math.sin(a)*12);ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r);ctx.stroke();}ctx.beginPath();ctx.arc(0,0,5,0,TAU);ctx.fill();ctx.restore(); }); ctx.fillStyle = '#fff4dc'; ctx.textAlign = 'center'; ctx.globalAlpha = reveal; ctx.font = '700 18px "DM Sans", sans-serif'; ctx.fillText('HERE IS TO A NEW', w / 2, h * .46); ctx.font = '600 92px "Playfair Display", Georgia, serif'; ctx.fillStyle = '#f7c86a'; ctx.fillText('Bright Year', w / 2, h * .55); ctx.globalAlpha = 1; ctx.fillStyle = '#fff4dc'; ctx.font = '400 25px "DM Sans", sans-serif'; centeredLines(ctx, wrapText(ctx, values.message, w * .7), w / 2, h * .65, 34); ctx.fillStyle = '#8ce7d9'; ctx.font = '700 21px "DM Sans", sans-serif'; ctx.fillText(values.name || 'Your Name', w / 2, h * .8); drawSignature(ctx, w, h, true); }
-function renderCard(ctx, t, values, w, h) { ctx.fillStyle = '#fff4e5'; ctx.fillRect(0, 0, w, h); ctx.strokeStyle = '#d7a45f'; ctx.lineWidth = 8; ctx.strokeRect(30, 30, w - 60, h - 60); drawStars(ctx, w, h, '#d7a45f', 26, 1); drawPine(ctx, w * .18, h * .85, .32, '#1f6044'); drawPine(ctx, w * .82, h * .85, .32, '#1f6044'); ctx.fillStyle = '#86233e'; ctx.textAlign = 'center'; ctx.font = '700 18px "DM Sans", sans-serif'; ctx.fillText('MERRY CHRISTMAS', w / 2, h * .27); ctx.fillStyle = '#c6504a'; ctx.font = '600 86px "Playfair Display", Georgia, serif'; ctx.fillText('with love', w / 2, h * .4); ctx.fillStyle = '#5b2b72'; ctx.font = '500 27px "DM Sans", sans-serif'; centeredLines(ctx, wrapText(ctx, values.message, w * .7), w / 2, h * .55, 38); ctx.font = '700 26px "DM Sans", sans-serif'; ctx.fillText(values.name || 'Your Name', w / 2, h * .75); drawSignature(ctx, w, h, false); }
-function renderEvergreenCard(ctx, t, values, w, h) { ctx.fillStyle = '#edf0df'; ctx.fillRect(0,0,w,h); ctx.fillStyle = '#174837'; ctx.fillRect(0,0,w,h*.38); drawStars(ctx,w,h,'#fff1c9',25,4); drawPine(ctx,w*.2,h*.37,.48,'#0e382b'); drawPine(ctx,w*.8,h*.37,.58,'#0e382b'); ctx.fillStyle='#f8edcf';ctx.textAlign='center';ctx.font='700 18px "DM Sans", sans-serif';ctx.fillText('SEASON\'S GREETINGS',w/2,h*.18);ctx.fillStyle='#b74643';ctx.font='600 78px "Playfair Display", Georgia, serif';ctx.fillText('Joy',w/2,h*.58);ctx.fillStyle='#274a3d';ctx.font='400 26px "DM Sans", sans-serif';centeredLines(ctx,wrapText(ctx,values.message,w*.68),w/2,h*.68,36);ctx.font='700 22px "DM Sans", sans-serif';ctx.fillText(values.name||'Your Name',w/2,h*.82);drawSignature(ctx,w,h,false); }
-function renderNewYearCard(ctx,t,values,w,h){const g=ctx.createLinearGradient(0,0,w,h);g.addColorStop(0,'#101b3c');g.addColorStop(1,'#6b2948');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);drawStars(ctx,w,h,'#f7d783',42,5);ctx.strokeStyle='#f7d783';ctx.lineWidth=3;ctx.strokeRect(36,36,w-72,h-72);ctx.fillStyle='#f7d783';ctx.textAlign='center';ctx.font='700 19px "DM Sans", sans-serif';ctx.fillText('WELCOME, NEW YEAR',w/2,h*.27);ctx.font='600 86px "Playfair Display", Georgia, serif';ctx.fillText('2027',w/2,h*.43);ctx.fillStyle='#fff5de';ctx.font='400 27px "DM Sans", sans-serif';centeredLines(ctx,wrapText(ctx,values.message,w*.68),w/2,h*.58,38);ctx.fillStyle='#8ce7d9';ctx.font='700 22px "DM Sans", sans-serif';ctx.fillText(values.name||'Your Name',w/2,h*.78);drawSignature(ctx,w,h,true);}
-function renderBusinessCard(ctx,t,values,w,h){ctx.fillStyle='#f7eee2';ctx.fillRect(0,0,w,h);ctx.fillStyle='#86233e';ctx.fillRect(0,0,w,h*.17);ctx.fillStyle='#f7eee2';ctx.textAlign='center';ctx.font='700 17px "DM Sans", sans-serif';ctx.fillText('THANK YOU FOR A YEAR OF TRUST',w/2,h*.1);ctx.fillStyle='#86233e';ctx.font='600 68px "Playfair Display", Georgia, serif';ctx.fillText('We appreciate',w/2,h*.38);ctx.fillText('you.',w/2,h*.47);ctx.fillStyle='#284a3c';ctx.font='400 25px "DM Sans", sans-serif';centeredLines(ctx,wrapText(ctx,values.message,w*.72),w/2,h*.6,35);ctx.fillStyle='#86233e';ctx.font='700 22px "DM Sans", sans-serif';ctx.fillText(values.name||'Your Business',w/2,h*.8);drawSignature(ctx,w,h,false);}
-function renderPoster(ctx,t,values,w,h){const g=ctx.createLinearGradient(0,0,w,h);g.addColorStop(0,'#172c43');g.addColorStop(.56,'#284d59');g.addColorStop(1,'#c6504a');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);drawStars(ctx,w,h,'#f9e3bd',30,2);ctx.strokeStyle='rgba(255,255,255,.38)';ctx.lineWidth=2;ctx.strokeRect(48,48,w-96,h-96);ctx.fillStyle='#f8efd9';ctx.textAlign='center';ctx.font='700 18px "DM Sans", sans-serif';ctx.fillText('A SMALL NOTE FOR',w/2,h*.29);ctx.font='600 82px "Playfair Display", Georgia, serif';ctx.fillText(values.name||'You',w/2,h*.41);ctx.fillStyle='#8ce7d4';ctx.font='500 29px "DM Sans", sans-serif';centeredLines(ctx,wrapText(ctx,values.message,w*.67),w/2,h*.55,40);ctx.fillStyle='#f8efd9';ctx.font='600 22px "DM Sans", sans-serif';ctx.fillText('Wishing you bright days ahead.',w/2,h*.78);drawSignature(ctx,w,h,true);}
-function renderNewYearPoster(ctx,t,values,w,h){ctx.fillStyle='#102044';ctx.fillRect(0,0,w,h);drawStars(ctx,w,h,'#f7d783',56,3);ctx.fillStyle='#8ce7d9';ctx.textAlign='center';ctx.font='700 18px "DM Sans", sans-serif';ctx.fillText('CLOSE THE CHAPTER',w/2,h*.25);ctx.fillStyle='#f7d783';ctx.font='600 86px "Playfair Display", Georgia, serif';ctx.fillText('Begin again.',w/2,h*.4);ctx.fillStyle='#fff4da';ctx.font='400 27px "DM Sans", sans-serif';centeredLines(ctx,wrapText(ctx,values.message,w*.7),w/2,h*.55,38);ctx.fillStyle='#f7d783';ctx.font='700 22px "DM Sans", sans-serif';ctx.fillText(values.name||'Your Name',w/2,h*.77);drawSignature(ctx,w,h,true);}
+const clamp = (n, min = 0, max = 1) => Math.max(min, Math.min(max, n));
+const ease = n => n < .5 ? 2 * n * n : 1 - Math.pow(-2 * n + 2, 2) / 2;
+const art = new Map();
+
+function loadArt(name) {
+  if (!art.has(name)) {
+    const image = new Image();
+    image.onload = () => window.dispatchEvent(new Event('eml-art-ready'));
+    image.src = `./assets/${name}.jpg`;
+    art.set(name, image);
+  }
+  return art.get(name);
+}
+function cover(ctx, image, w, h) {
+  if (!image?.complete || !image.naturalWidth) return false;
+  const scale = Math.max(w / image.naturalWidth, h / image.naturalHeight);
+  const sw = w / scale, sh = h / scale;
+  ctx.drawImage(image, (image.naturalWidth - sw) / 2, (image.naturalHeight - sh) / 2, sw, sh, 0, 0, w, h);
+  return true;
+}
+function background(ctx, name, fallback, w, h, shade = .18) {
+  if (!cover(ctx, loadArt(name), w, h)) {
+    const g = ctx.createLinearGradient(0, 0, w, h);
+    g.addColorStop(0, fallback[0]); g.addColorStop(1, fallback[1]);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+  }
+  const veil = ctx.createLinearGradient(0, 0, 0, h);
+  veil.addColorStop(0, `rgba(14,12,24,${shade * .8})`);
+  veil.addColorStop(.48, `rgba(14,12,24,${shade})`);
+  veil.addColorStop(1, `rgba(14,12,24,${shade * 1.35})`);
+  ctx.fillStyle = veil; ctx.fillRect(0, 0, w, h);
+}
+function wrapText(ctx, text, maxWidth, maxLines = 5) {
+  const words = String(text || '').trim().split(/\s+/).filter(Boolean);
+  const lines = []; let line = '';
+  for (const word of words) {
+    const next = line ? `${line} ${word}` : word;
+    if (ctx.measureText(next).width > maxWidth && line) { lines.push(line); line = word; }
+    else line = next;
+  }
+  if (line) lines.push(line);
+  if (lines.length > maxLines) { lines.length = maxLines; lines[maxLines - 1] = `${lines[maxLines - 1].replace(/[.,;:]?$/, '')}…`; }
+  return lines;
+}
+function fitLine(ctx, text, family, maxWidth, start, min = 28, weight = 600) {
+  let size = start;
+  do { ctx.font = `${weight} ${size}px ${family}`; size -= 2; }
+  while (ctx.measureText(text).width > maxWidth && size > min);
+  ctx.font = `${weight} ${Math.max(min, size + 2)}px ${family}`;
+}
+function label(ctx, text, x, y, w, color = '#fff3dd', size = 17) {
+  ctx.save(); ctx.textAlign = 'center'; ctx.fillStyle = color; ctx.font = `800 ${size}px "DM Sans", sans-serif`; ctx.letterSpacing = '3px';
+  fitLine(ctx, text.toUpperCase(), '"DM Sans", sans-serif', w * .84, size, 12, 800); ctx.fillText(text.toUpperCase(), x, y); ctx.restore();
+}
+function headline(ctx, text, x, y, w, color = '#fff8e9', size = 82, min = 38) {
+  ctx.save(); ctx.textAlign = 'center'; ctx.fillStyle = color; fitLine(ctx, text, '"Playfair Display", Georgia, serif', w * .87, size, min, 600); ctx.fillText(text, x, y); ctx.restore();
+}
+function paragraph(ctx, text, x, y, w, color = '#fff7e9', size = 27, maxLines = 4) {
+  ctx.save(); ctx.textAlign = 'center'; ctx.fillStyle = color; ctx.font = `500 ${size}px "DM Sans", sans-serif`;
+  let lines = wrapText(ctx, text, w * .74, maxLines);
+  while (lines.some(line => ctx.measureText(line).width > w * .78) && size > 17) { size -= 2; ctx.font = `500 ${size}px "DM Sans", sans-serif`; lines = wrapText(ctx, text, w * .74, maxLines); }
+  const gap = size * 1.42; lines.forEach((line, i) => ctx.fillText(line, x, y + i * gap)); ctx.restore();
+}
+function frame(ctx, w, h, color = 'rgba(255,244,219,.62)', inset = 30, radius = 22) {
+  ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(inset, inset, w - inset * 2, h - inset * 2, radius);
+  else ctx.rect(inset, inset, w - inset * 2, h - inset * 2);
+  ctx.stroke(); ctx.restore();
+}
+function signature(ctx, w, h, light = true) {
+  ctx.save(); ctx.textAlign = 'center'; ctx.fillStyle = light ? 'rgba(255,248,231,.76)' : 'rgba(45,32,39,.7)';
+  ctx.font = '600 15px "DM Sans", sans-serif'; ctx.fillText('Made with care · EML Tech Studio', w / 2, h - 27); ctx.restore();
+}
+function drawLogo(ctx, values, x, y, maxSize = 74) {
+  const image = values.logoImage; if (!image?.complete || !image.naturalWidth) return;
+  const scale = Math.min(maxSize / image.naturalWidth, maxSize / image.naturalHeight);
+  const w = image.naturalWidth * scale, h = image.naturalHeight * scale;
+  ctx.save(); ctx.globalAlpha = .94; ctx.drawImage(image, x - w / 2, y - h / 2, w, h); ctx.restore();
+}
+function drawPine(ctx, x, y, scale = 1, color = '#173f33') {
+  ctx.save(); ctx.translate(x, y); ctx.scale(scale, scale); ctx.fillStyle = color;
+  ctx.beginPath(); ctx.moveTo(0, -170); ctx.lineTo(-56, -30); ctx.lineTo(-22, -30); ctx.lineTo(-82, 47); ctx.lineTo(-30, 47); ctx.lineTo(-104, 125); ctx.lineTo(104, 125); ctx.lineTo(30, 47); ctx.lineTo(82, 47); ctx.lineTo(22, -30); ctx.lineTo(56, -30); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#a9794b'; ctx.fillRect(-11, 112, 22, 38); ctx.restore();
+}
+function flecks(ctx, w, h, color = '#fff7e7', count = 40, t = 0) {
+  ctx.save(); ctx.fillStyle = color;
+  for (let i = 0; i < count; i++) {
+    const x = (Math.sin(i * 89.1 + 3) * .5 + .5) * w;
+    const y = ((Math.cos(i * 53.7 + 8) * .5 + .5) * h + t * (5 + i % 9)) % h;
+    const r = i % 7 === 0 ? 2.8 : 1.25;
+    ctx.globalAlpha = .22 + (i % 4) * .1; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+  }
+  ctx.restore();
+}
+function confetti(ctx, w, h, t = 0) {
+  const colors = ['#f5ca7b', '#d96b61', '#d3e5bd', '#fff2d5', '#8ed6cb'];
+  ctx.save();
+  for (let i = 0; i < 27; i++) {
+    const x = (i * 103 + Math.sin(i * 4) * 24) % w;
+    const y = (i * 137 + t * (28 + i % 4 * 8)) % h;
+    ctx.translate(x, y); ctx.rotate(t * .5 + i); ctx.fillStyle = colors[i % colors.length]; ctx.globalAlpha = .8; ctx.fillRect(-4, -11, 8, 22); ctx.setTransform(1, 0, 0, 1, 0, 0);
+  }
+  ctx.restore();
+}
+
+function renderAurora(ctx, t, v, w, h) {
+  const rise = ease(clamp(t / 1.2)); background(ctx, 'art-winter-forest', ['#153b36', '#151b2e'], w, h, .27); flecks(ctx, w, h, '#fff5dc', 42, t * 12);
+  label(ctx, 'A SEASON OF', w / 2, h * .31 - (1 - rise) * 12, w, '#d8e9cf'); headline(ctx, 'Thanks', w / 2, h * .43, w, '#fff4dc', 98);
+  paragraph(ctx, v.message, w / 2, h * .56, w, '#fff8eb', 26, 4); drawLogo(ctx, v, w / 2, h * .79, 76);
+  ctx.fillStyle = '#f4d39e'; ctx.textAlign = 'center'; ctx.font = '700 23px "DM Sans", sans-serif'; ctx.fillText(v.name || 'Your Name', w / 2, h * .86); signature(ctx, w, h);
+}
+function renderHearth(ctx, t, v, w, h) {
+  background(ctx, 'art-hearth', ['#642a3a', '#2c1c27'], w, h, .16); flecks(ctx, w, h, '#ffe9bd', 23, t * 4);
+  label(ctx, 'HOME FOR CHRISTMAS', w / 2, h * .28, w, '#f7e2ba'); headline(ctx, 'Dear', w / 2, h * .41, w, '#fff8e9', 78); headline(ctx, v.name || 'Friend', w / 2, h * .51, w, '#f6d99f', 80, 34);
+  paragraph(ctx, v.message, w / 2, h * .65, w, '#fff7e9', 25, 4); drawLogo(ctx, v, w / 2, h * .82, 62); signature(ctx, w, h);
+}
+function renderConfetti(ctx, t, v, w, h) {
+  background(ctx, 'art-hearth', ['#7d293e', '#163e38'], w, h, .24); confetti(ctx, w, h, t); frame(ctx, w, h, 'rgba(255,245,222,.56)', 35, 30);
+  label(ctx, 'A LITTLE MORE JOY', w / 2, h * .32, w, '#fff0ce'); headline(ctx, 'Merry', w / 2, h * .44, w, '#fff9e9', 91); headline(ctx, 'Moment', w / 2, h * .53, w, '#f8d58d', 76);
+  paragraph(ctx, v.message, w / 2, h * .67, w, '#fff9eb', 24, 3); ctx.textAlign = 'center'; ctx.fillStyle = '#d6e9c6'; ctx.font = '700 22px "DM Sans", sans-serif'; ctx.fillText(v.name || 'Your Name', w / 2, h * .84); signature(ctx, w, h);
+}
+function renderCandlelight(ctx, t, v, w, h) {
+  background(ctx, 'art-hearth', ['#143c36', '#122c32'], w, h, .37);
+  const glow = ctx.createRadialGradient(w * .5, h * .41, 8, w * .5, h * .41, w * .53); glow.addColorStop(0, 'rgba(244,188,110,.26)'); glow.addColorStop(1, 'rgba(244,188,110,0)'); ctx.fillStyle = glow; ctx.fillRect(0, 0, w, h);
+  label(ctx, 'A QUIETER KIND OF MAGIC', w / 2, h * .34, w, '#f4d9a5', 15); headline(ctx, 'Peace', w / 2, h * .47, w, '#fff2d1', 98); label(ctx, 'FOR THE SEASON AHEAD', w / 2, h * .53, w, '#f5cf8d', 13);
+  paragraph(ctx, v.message, w / 2, h * .66, w, '#fff8e9', 25, 4); ctx.textAlign = 'center'; ctx.fillStyle = '#e8cb9e'; ctx.font = '700 22px "DM Sans", sans-serif'; ctx.fillText(v.name || 'Your Name', w / 2, h * .83); signature(ctx, w, h);
+}
+function renderFireworks(ctx, t, v, w, h) {
+  background(ctx, 'art-new-year', ['#111f49', '#35213b'], w, h, .1); flecks(ctx, w, h, '#ffe8b1', 44, t * 2);
+  label(ctx, 'HERE’S TO A', w / 2, h * .31, w, '#e8efe2'); headline(ctx, 'Bright', w / 2, h * .43, w, '#f7d58c', 100); headline(ctx, 'New Year', w / 2, h * .51, w, '#fff6e7', 76);
+  paragraph(ctx, v.message, w / 2, h * .65, w, '#fff5e3', 25, 4); ctx.textAlign = 'center'; ctx.fillStyle = '#8de0d1'; ctx.font = '700 22px "DM Sans", sans-serif'; ctx.fillText(v.name || 'Your Name', w / 2, h * .83); signature(ctx, w, h);
+}
+function renderPaperStar(ctx, t, v, w, h) {
+  background(ctx, 'art-golden-paper', ['#f5eddd', '#e9ddc9'], w, h, 0);
+  ctx.fillStyle = 'rgba(255,250,239,.62)'; ctx.fillRect(w * .1, h * .13, w * .8, h * .73); frame(ctx, w, h, 'rgba(111,57,47,.58)', 28, 22);
+  label(ctx, 'A NOTE FOR YOU', w / 2, h * .31, w, '#77513d', 15); headline(ctx, 'With love', w / 2, h * .43, w, '#872b42', 82, 36);
+  paragraph(ctx, v.message, w / 2, h * .59, w, '#433b36', 25, 4); ctx.textAlign = 'center'; ctx.fillStyle = '#285345'; ctx.font = '700 22px "DM Sans", sans-serif'; ctx.fillText(v.name || 'Your Name', w / 2, h * .81); signature(ctx, w, h, false);
+}
+function renderEvergreen(ctx, t, v, w, h) {
+  background(ctx, 'art-winter-forest', ['#173f34', '#24372d'], w, h, .24); frame(ctx, w, h, 'rgba(245,213,155,.72)', 30, 24);
+  drawPine(ctx, w * .19, h * .38, .38, '#10372f'); drawPine(ctx, w * .81, h * .39, .42, '#10372f');
+  label(ctx, 'SEASON’S GREETINGS', w / 2, h * .3, w, '#f1d99e', 15); headline(ctx, 'Joy', w / 2, h * .49, w, '#fff5dd', 105);
+  paragraph(ctx, v.message, w / 2, h * .63, w, '#fff8e9', 25, 4); ctx.textAlign = 'center'; ctx.fillStyle = '#efd39c'; ctx.font = '700 22px "DM Sans", sans-serif'; ctx.fillText(v.name || 'Your Name', w / 2, h * .82); signature(ctx, w, h);
+}
+function renderNewYearCard(ctx, t, v, w, h) {
+  background(ctx, 'art-new-year', ['#112044', '#6a2b49'], w, h, .08); frame(ctx, w, h, 'rgba(244,206,126,.8)', 32, 8);
+  label(ctx, 'A FRESH CHAPTER', w / 2, h * .3, w, '#9ce1d0', 15); headline(ctx, '2027', w / 2, h * .47, w, '#f6d58f', 112);
+  paragraph(ctx, v.message, w / 2, h * .61, w, '#fff7e6', 27, 4); ctx.textAlign = 'center'; ctx.fillStyle = '#a5e3d7'; ctx.font = '700 22px "DM Sans", sans-serif'; ctx.fillText(v.name || 'Your Name', w / 2, h * .81); signature(ctx, w, h);
+}
+function renderBusinessCard(ctx, t, v, w, h) {
+  background(ctx, 'art-golden-paper', ['#f1e6d5', '#ded3c0'], w, h, 0); ctx.fillStyle = '#802941'; ctx.fillRect(0, 0, w, h * .19);
+  label(ctx, 'WITH GRATITUDE', w / 2, h * .13, w, '#fff1dd', 14); headline(ctx, 'Thank you', w / 2, h * .39, w, '#7d293f', 75, 34); headline(ctx, 'for the trust', w / 2, h * .48, w, '#7d293f', 58, 30);
+  paragraph(ctx, v.message, w / 2, h * .62, w, '#443a38', 24, 4); ctx.textAlign = 'center'; ctx.fillStyle = '#285247'; ctx.font = '700 21px "DM Sans", sans-serif'; ctx.fillText(v.name || 'Your Business', w / 2, h * .83); signature(ctx, w, h, false);
+}
+function renderCelebrate(ctx, t, v, w, h) {
+  background(ctx, 'art-hearth', ['#85283e', '#12473d'], w, h, .24); confetti(ctx, w, h, t * .7);
+  const pulse = 1 + Math.sin(t * 2) * .012; ctx.save(); ctx.translate(w / 2, h * .43); ctx.scale(pulse, pulse); ctx.textAlign = 'center'; ctx.fillStyle = '#fff7e6'; fitLine(ctx, 'Let it glow', '"Playfair Display", Georgia, serif', w * .84, 75, 34, 600); ctx.fillText('Let it glow', 0, 0); ctx.restore();
+  label(ctx, 'THE GOOD TIMES ARE HERE', w / 2, h * .32, w, '#f7d592', 14); paragraph(ctx, v.message, w / 2, h * .58, w, '#fff8e8', 24, 4);
+  ctx.textAlign = 'center'; ctx.fillStyle = '#d5e9c5'; ctx.font = '700 22px "DM Sans", sans-serif'; ctx.fillText(v.name || 'Your Name', w / 2, h * .83); signature(ctx, w, h);
+}
+function renderPoster(ctx, t, v, w, h) {
+  background(ctx, 'art-winter-forest', ['#152a38', '#204d54'], w, h, .2); frame(ctx, w, h, 'rgba(236,226,196,.62)', 37, 2);
+  label(ctx, 'A SMALL NOTE FOR', w / 2, h * .31, w, '#d4e8cf', 15); headline(ctx, v.name || 'You', w / 2, h * .45, w, '#fff2d6', 90, 38);
+  paragraph(ctx, v.message, w / 2, h * .59, w, '#fff9ec', 27, 4); label(ctx, 'WISHING YOU BRIGHT DAYS', w / 2, h * .81, w, '#e5c889', 12); signature(ctx, w, h);
+}
+function renderNewYearPoster(ctx, t, v, w, h) {
+  background(ctx, 'art-new-year', ['#102044', '#3d1d3c'], w, h, .12); flecks(ctx, w, h, '#ffebb7', 45, t * 3);
+  label(ctx, 'CLOSE THE CHAPTER', w / 2, h * .29, w, '#91dfd0', 14); headline(ctx, 'Begin again.', w / 2, h * .45, w, '#f4d187', 77, 33);
+  paragraph(ctx, v.message, w / 2, h * .61, w, '#fff6e2', 26, 4); ctx.textAlign = 'center'; ctx.fillStyle = '#fff3dc'; ctx.font = '700 22px "DM Sans", sans-serif'; ctx.fillText(v.name || 'Your Name', w / 2, h * .81); signature(ctx, w, h);
+}
+
 export const TEMPLATES = [
-  {id:'aurora',name:'A Season of Thanks',category:'video',short:'Premium appreciation',description:'A premium customer appreciation greeting.',duration:7,format:'Video · 9:16',fields:[{id:'name',label:'Name or business name',type:'text',placeholder:'Your name or business'},{id:'message',label:'Short message',type:'textarea',placeholder:'For all the good things you made possible.'},{id:'logo',label:'Add a logo (optional)',type:'file'}],render:renderAurora},
-  {id:'hearth',name:'Home for Christmas',category:'video',short:'Warm personal greeting',description:'A soft, personal message for the people who matter.',duration:8,format:'Video · 9:16',fields:[{id:'name',label:'Who is it for?',type:'text',placeholder:'A friend or loved one'},{id:'message',label:'Short message',type:'textarea',placeholder:'Wishing you warmth, rest and beautiful moments.'}],render:renderHearth},
-  {id:'confetti',name:'Merry Little Moment',category:'video',short:'Cheerful celebration',description:'A bright, playful greeting for a little extra joy.',duration:6,format:'Video · 9:16',fields:[{id:'name',label:'Name or business name',type:'text',placeholder:'Your name or business'},{id:'message',label:'Short message',type:'textarea',placeholder:'Here is to a merry little moment.'}],render:renderConfetti},
-  {id:'candlelight',name:'Peace for the Season',category:'video',short:'Quiet Christmas wish',description:'A calm, candlelit message for peace and good company.',duration:7,format:'Video · 9:16',fields:[{id:'name',label:'Name or business name',type:'text',placeholder:'Your name or business'},{id:'message',label:'Short message',type:'textarea',placeholder:'Wishing you peace for the season ahead.'}],render:renderCandlelight},
-  {id:'fireworks',name:'A Bright New Year',category:'video',short:'New Year countdown',description:'A cinematic fireworks message for the year ahead.',duration:7,format:'Video · 9:16',fields:[{id:'name',label:'Name or business name',type:'text',placeholder:'Your name or business'},{id:'message',label:'Short message',type:'textarea',placeholder:'Here is to a bright year ahead.'}],render:renderFireworks},
-  {id:'paper-star',name:'A Card to Keep',category:'card',short:'Warm Christmas card',description:'A warm printable-style card for a personal note.',duration:1,format:'PNG · 9:16',fields:[{id:'name',label:'Name or business name',type:'text',placeholder:'Your name'},{id:'message',label:'Short message',type:'textarea',placeholder:'Sending you peace, joy and a little sparkle.'}],render:renderCard},
-  {id:'evergreen-card',name:'Season\'s Joy',category:'card',short:'Evergreen greeting',description:'A classic green-and-gold greeting for friends and family.',duration:1,format:'PNG · 9:16',fields:[{id:'name',label:'Name or business name',type:'text',placeholder:'Your name'},{id:'message',label:'Short message',type:'textarea',placeholder:'Wishing you a season full of joy.'}],render:renderEvergreenCard},
-  {id:'new-year-card',name:'Welcome, 2027',category:'card',short:'New Year card',description:'A midnight blue card for the year you are welcoming.',duration:1,format:'PNG · 9:16',fields:[{id:'name',label:'Name or business name',type:'text',placeholder:'Your name'},{id:'message',label:'Short message',type:'textarea',placeholder:'May the new year bring bright beginnings.'}],render:renderNewYearCard},
-  {id:'business-card',name:'A Note of Thanks',category:'card',short:'Business appreciation',description:'A polished year-end thank-you for customers and partners.',duration:1,format:'PNG · 9:16',fields:[{id:'name',label:'Business name',type:'text',placeholder:'Your business'},{id:'message',label:'Short message',type:'textarea',placeholder:'Thank you for a year of trust.'}],render:renderBusinessCard},
-  {id:'celebrate-card',name:'Let the Good Times Glow',category:'card',short:'Celebration card',description:'A bright festive card for a little more sparkle.',duration:1,format:'PNG · 9:16',fields:[{id:'name',label:'Name or business name',type:'text',placeholder:'Your name'},{id:'message',label:'Short message',type:'textarea',placeholder:'Here is to good times and great people.'}],render:renderCard},
-  {id:'midnight-note',name:'A Small Note',category:'poster',short:'Shareable Christmas poster',description:'A cinematic message designed to stand out on a feed.',duration:1,format:'PNG · 9:16',fields:[{id:'name',label:'Name or business name',type:'text',placeholder:'Your name'},{id:'message',label:'Short message',type:'textarea',placeholder:'Wishing you bright days ahead.'}],render:renderPoster},
-  {id:'new-year-poster',name:'Begin Again',category:'poster',short:'New Year poster',description:'A quiet, confident poster for a fresh chapter.',duration:1,format:'PNG · 9:16',fields:[{id:'name',label:'Name or business name',type:'text',placeholder:'Your name'},{id:'message',label:'Short message',type:'textarea',placeholder:'Close the chapter. Begin again.'}],render:renderNewYearPoster},
-  {id:'thank-you-poster',name:'Thank You for Being Here',category:'poster',short:'Community message',description:'A simple poster for customers, friends or your community.',duration:1,format:'PNG · 9:16',fields:[{id:'name',label:'Name or business name',type:'text',placeholder:'Your name'},{id:'message',label:'Short message',type:'textarea',placeholder:'Thank you for being part of this year.'}],render:renderBusinessCard},
-  {id:'asset-coming',name:'Festive asset shelf',category:'asset',short:'Coming soon',description:'A curated shelf of festive digital assets is being prepared.',duration:1,format:'Coming soon',fields:[],render:renderAurora,comingSoon:true}
+  {id:'aurora',name:'A Season of Thanks',category:'video',short:'A warm, polished thank-you.',description:'A considered year-end thank-you for clients, teams or the people who showed up.',tag:'For appreciation',season:'christmas',art:'art-winter-forest',duration:7,format:'Video · 9:16',sampleMessage:'For all the good things you made possible this year.',render:renderAurora},
+  {id:'hearth',name:'Home for Christmas',category:'video',short:'A personal note for your people.',description:'A gentle Christmas greeting for the friends and family who make a place feel like home.',tag:'For loved ones',season:'christmas',art:'art-hearth',duration:8,format:'Video · 9:16',sampleMessage:'Wishing you warmth, rest, and beautiful moments together.',render:renderHearth},
+  {id:'confetti',name:'Merry Little Moment',category:'video',short:'Bright, but never too much.',description:'A cheerful seasonal note that brings energy without turning into a wall of glitter.',tag:'For a little joy',season:'christmas',art:'art-hearth',duration:6,format:'Video · 9:16',sampleMessage:'Here is to a merry little moment and all the joy still to come.',render:renderConfetti},
+  {id:'candlelight',name:'Peace for the Season',category:'video',short:'A quieter kind of Christmas.',description:'A calm, thoughtful wish for peace, rest and good company.',tag:'For a quiet wish',season:'christmas',art:'art-hearth',duration:7,format:'Video · 9:16',sampleMessage:'Wishing you peace in all the little things this season.',render:renderCandlelight},
+  {id:'fireworks',name:'A Bright New Year',category:'video',short:'A little hope for what is next.',description:'A midnight-blue New Year greeting with room for your own bright thought.',tag:'For New Year',season:'new-year',art:'art-new-year',duration:7,format:'Video · 9:16',sampleMessage:'Here is to fresh starts, brave ideas, and a bright year ahead.',render:renderFireworks},
+  {id:'paper-star',name:'A Card to Keep',category:'card',short:'An intimate note, simply framed.',description:'A warm paper-inspired card for a message that means more than a quick hello.',tag:'For loved ones',season:'christmas',art:'art-golden-paper',duration:1,format:'Card · 4:5 PNG',sampleMessage:'Sending you peace, joy, and a little sparkle.',render:renderPaperStar},
+  {id:'evergreen-card',name:'Season’s Joy',category:'card',short:'Classic evergreen, made personal.',description:'A familiar seasonal palette with a clean, modern finish for friends and family.',tag:'For everyone',season:'christmas',art:'art-winter-forest',duration:1,format:'Card · 4:5 PNG',sampleMessage:'Wishing you a season full of joy and good company.',render:renderEvergreen},
+  {id:'new-year-card',name:'Welcome, 2027',category:'card',short:'A fresh start in midnight blue.',description:'A New Year card for sending a little optimism into the year ahead.',tag:'For New Year',season:'new-year',art:'art-new-year',duration:1,format:'Card · 4:5 PNG',sampleMessage:'May the new year bring bright beginnings and kinder days.',render:renderNewYearCard},
+  {id:'business-card',name:'A Note of Thanks',category:'card',short:'A thoughtful year-end client note.',description:'A restrained, professional thank-you for customers, partners and collaborators.',tag:'For customers',season:'both',art:'art-golden-paper',duration:1,format:'Card · 4:5 PNG',sampleMessage:'Thank you for being part of our year. We appreciate your trust.',render:renderBusinessCard},
+  {id:'celebrate-card',name:'Let the Good Times Glow',category:'card',short:'A festive note with a little lift.',description:'An upbeat card for celebrating the people, small wins and moments worth keeping.',tag:'For a little joy',season:'both',art:'art-hearth',duration:1,format:'Card · 4:5 PNG',sampleMessage:'Here is to good times, great people, and more reasons to celebrate.',render:renderCelebrate},
+  {id:'midnight-note',name:'A Small Note',category:'poster',short:'A portrait greeting for your story.',description:'A share-ready seasonal poster with a quiet winter scene and a message that leads.',tag:'For your story',season:'christmas',art:'art-winter-forest',duration:1,format:'Poster · 4:5 PNG',sampleMessage:'Wishing you bright days, warm company and a little room to breathe.',render:renderPoster},
+  {id:'new-year-poster',name:'Begin Again',category:'poster',short:'A little space for a new chapter.',description:'A New Year poster for sharing hope, gratitude or one intention for the year ahead.',tag:'For New Year',season:'new-year',art:'art-new-year',duration:1,format:'Poster · 4:5 PNG',sampleMessage:'Close the chapter with gratitude. Begin the next with hope.',render:renderNewYearPoster}
 ];
-export function getTemplate(id){return TEMPLATES.find(template=>template.id===id)||TEMPLATES[0];}
-export function renderTemplate(template,ctx,time,values,w,h){ctx.clearRect(0,0,w,h);template.render(ctx,time,values,w,h);}
+
+export function getTemplate(id) { return TEMPLATES.find(template => template.id === id) || TEMPLATES[0]; }
+export function renderTemplate(template, ctx, time, values, w, h) { ctx.clearRect(0, 0, w, h); template.render(ctx, time, values, w, h); }
