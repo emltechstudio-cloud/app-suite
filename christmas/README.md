@@ -1,6 +1,6 @@
 # EML Christmas Studio
 
-A static, mobile-first Christmas and New Year creative studio from EML Tech Studio.
+A static, mobile-first Christmas and New Year creative studio from EML Tech Studio, promoted from the official studio website and App Suite.
 
 ## Run locally
 
@@ -15,6 +15,8 @@ Open `http://localhost:3000`.
 The studio includes a premium product homepage, five independent video templates, five card templates, three poster templates and a coming-soon festive asset shelf. Users can filter the catalogue by All festive, Christmas or New Year, personalize names and messages, add a local logo where supported, preview the result on canvas and export a video or PNG without an account.
 
 Video export depends on the browser's MediaRecorder implementation. The UI reports the actual format instead of promising MP4 universally. User images remain local to the browser, and the app has no required backend or analytics dependency.
+
+The public route is `https://apps.emltechstudio.space/christmas/`. Its page declares that canonical URL and uses `assets/christmas-studio-social-og.jpg` for Open Graph and Twitter previews. The same preview image is used in the December promotion on the official studio website.
 
 ## Template contract
 

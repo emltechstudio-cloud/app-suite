@@ -43,7 +43,7 @@ The existing Youniversity app files are copied into `youniversity/`, with the ne
 
 The root `CNAME` contains `apps.emltechstudio.space`. GitHub Pages is enabled from the `main` branch and the custom domain is live at [apps.emltechstudio.space](https://apps.emltechstudio.space/). The root `CNAME` preserves the custom-domain mapping.
 
-All original app repositories and the existing main website remain untouched. The official website links to this canonical App Suite domain, while the legacy `/app-suite.html` route remains as a compatibility bridge.
+All original app repositories and the existing main website remain untouched. The official website links to this canonical App Suite domain, features EML Christmas Studio in its December promotion, and links directly to the canonical `/christmas/` route. The legacy `/app-suite.html` route remains as a compatibility bridge.
 
 ## Local preview
 
