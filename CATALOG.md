@@ -1,6 +1,6 @@
 # App catalogue
 
-The homepage lists six apps bundled at the repository root, plus MyShub as a link to its existing live app. There is no `/apps/` prefix.
+The homepage lists seven apps bundled at the repository root, plus MyShub as a link to its existing live app. There is no `/apps/` prefix.
 
 | App | Source in this repo | Open destination | Install destination |
 | --- | --- | --- | --- |
@@ -10,6 +10,7 @@ The homepage lists six apps bundled at the repository root, plus MyShub as a lin
 | CodeQR | `codeqr/` | `/codeqr/` | `/codeqr/install.html` |
 | Quotes | `quotes/` | `/quotes/` | `/quotes/install.html` |
 | EML Youniversity | `youniversity/` | `/youniversity/` | `/youniversity/install.html` |
+| EML Christmas Studio | `christmas/` | `/christmas/` | `/christmas/install.html` |
 | MyShub | Not bundled | `https://myshub.site` | `https://myshub.site/install.html` |
 
 MyShub stays visible in the App Suite but its source is not copied into this repository. My Shop (`myshop`) remains a separate project and is not included or changed.

@@ -1,0 +1,20 @@
+{
+  "name": "EML Christmas Studio \u2014 Christmas + New Year",
+  "short_name": "Christmas Studio",
+  "description": "Create polished, personalized Christmas and New Year greetings in your browser.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#281525",
+  "theme_color": "#86233e",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%2386233e'/%3E%3Cpath d='M96 27l13 50 50 19-50 19-13 50-13-50-50-19 50-19z' fill='%23c9e6bd'/%3E%3Ccircle cx='96' cy='96' r='10' fill='%23fff7e8'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "id": "./"
+}

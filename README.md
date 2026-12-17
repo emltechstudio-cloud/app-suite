@@ -1,6 +1,6 @@
 # EML App Suite
 
-This repository contains the App Suite homepage and six app source folders at the repository root. The homepage lists the six bundled apps plus a MyShub card linking to its existing live app and install page. There is no extra `/apps/` directory.
+This repository contains the App Suite homepage and seven app source folders at the repository root. The homepage lists the seven bundled apps plus a MyShub card linking to its existing live app and install page. There is no extra `/apps/` directory.
 
 ## Repository layout
 
@@ -14,6 +14,7 @@ calcpro/
 codeqr/
 quotes/
 youniversity/
+christmas/
 ```
 
 | Bundled app | Folder | Source |
@@ -24,6 +25,7 @@ youniversity/
 | CodeQR | `codeqr/` | [codeqr](https://github.com/emltechstudio-cloud/codeqr) |
 | Quotes | `quotes/` | [quotes](https://github.com/emltechstudio-cloud/quotes) |
 | EML Youniversity | `youniversity/` | [`officialwebsite.com/youniversity`](https://github.com/emltechstudio-cloud/officialwebsite.com/tree/main/youniversity) |
+| EML Christmas Studio | `christmas/` | [Christmas Studio](https://github.com/emltechstudio-cloud/app-suite/tree/main/christmas) |
 
 ## Copy and change policy
 
