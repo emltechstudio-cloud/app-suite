@@ -73,14 +73,18 @@ function signature(ctx, w, h, light = true) {
   ctx.font = '600 15px "DM Sans", sans-serif'; ctx.fillText('Made with care · EML Tech Studio', w / 2, h - 27); ctx.restore();
 }
 
-function addressPair(ctx, values, w, h, y, light = true) {
-  const lines = [`TO · ${values.recipient || 'Friend'}`, `FROM · ${values.name || 'Your Name'}`];
-  ctx.save(); ctx.textAlign = 'center';
-  const size = Math.max(15, w * .022);
+function addressPair(ctx, values, w, h, y, light = true, formal = false) {
+  const enteredRecipient = values.recipient || 'Friend';
+  const recipient = /^you$/i.test(enteredRecipient) ? 'you' : enteredRecipient;
+  const sender = values.name || 'Your Name';
+  const lines = [formal || recipient === 'you' ? `For ${recipient}` : `Dear ${recipient},`, formal ? `With appreciation, ${sender}` : `With love, ${sender}`];
+  ctx.save(); ctx.textAlign = 'center'; ctx.shadowColor = 'rgba(0,0,0,.46)'; ctx.shadowBlur = 5;
+  const size = Math.min(40, Math.max(28, w * .04));
   lines.forEach((text, index) => {
-    ctx.fillStyle = light ? (index ? '#f1d39a' : 'rgba(255,248,231,.84)') : (index ? '#285345' : '#70584d');
-    fitLine(ctx, text, '"DM Sans", sans-serif', w * .86, size, 13, 700);
-    ctx.fillText(text, w / 2, y + index * h * .028);
+    ctx.fillStyle = light ? (index ? '#f3d596' : '#fff9ec') : (index ? '#285345' : '#61473f');
+    const lineSize = index ? size * .88 : size;
+    fitLine(ctx, text, '"DM Sans", sans-serif', w * .94, lineSize, 22, 800);
+    ctx.fillText(text, w / 2, y + index * Math.max(42, h * .035));
   });
   ctx.restore();
 }
@@ -115,6 +119,23 @@ function confetti(ctx, w, h, t = 0) {
   }
   ctx.restore();
 }
+function fireworks(ctx, w, h, t = 0) {
+  const colors = ['#f5cf82', '#ffefcf', '#99e1d1', '#e98583'];
+  const bursts = [{x:.22,y:.2,offset:0},{x:.77,y:.24,offset:1.55},{x:.49,y:.15,offset:3.05}];
+  ctx.save();
+  bursts.forEach((burst, burstIndex) => {
+    const phase = ((t + burst.offset) % 4.5) / 4.5;
+    if (phase > .72) return;
+    const progress = phase / .72, radius = w * (.018 + progress * .15), alpha = 1 - progress;
+    for (let ray = 0; ray < 18; ray++) {
+      const angle = (Math.PI * 2 * ray) / 18 + burstIndex * .13;
+      const distance = radius * (.65 + (ray % 3) * .17);
+      ctx.globalAlpha = alpha; ctx.fillStyle = colors[(ray + burstIndex) % colors.length]; ctx.shadowColor = ctx.fillStyle; ctx.shadowBlur = 10;
+      ctx.beginPath(); ctx.arc(w * burst.x + Math.cos(angle) * distance, h * burst.y + Math.sin(angle) * distance, Math.max(1.7, 4 - progress * 2), 0, Math.PI * 2); ctx.fill();
+    }
+  });
+  ctx.restore();
+}
 
 function renderAurora(ctx, t, v, w, h) {
   const rise = ease(clamp(t / 1.2)); background(ctx, 'art-winter-forest', ['#153b36', '#151b2e'], w, h, .27); flecks(ctx, w, h, '#fff5dc', 42, t * 12);
@@ -124,7 +145,7 @@ function renderAurora(ctx, t, v, w, h) {
 }
 function renderHearth(ctx, t, v, w, h) {
   background(ctx, 'art-hearth', ['#642a3a', '#2c1c27'], w, h, .16); flecks(ctx, w, h, '#ffe9bd', 23, t * 4);
-  label(ctx, 'HOME FOR CHRISTMAS', w / 2, h * .28, w, '#f7e2ba'); headline(ctx, 'Dear', w / 2, h * .41, w, '#fff8e9', 78); addressPair(ctx, v, w, h, h * .53);
+  label(ctx, 'HOME FOR CHRISTMAS', w / 2, h * .28, w, '#f7e2ba'); addressPair(ctx, v, w, h, h * .47);
   paragraph(ctx, v.message, w / 2, h * .65, w, '#fff7e9', 25, 4); drawLogo(ctx, v, w / 2, h * .82, 62); signature(ctx, w, h);
 }
 function renderConfetti(ctx, t, v, w, h) {
@@ -134,12 +155,13 @@ function renderConfetti(ctx, t, v, w, h) {
 }
 function renderCandlelight(ctx, t, v, w, h) {
   background(ctx, 'art-hearth', ['#143c36', '#122c32'], w, h, .37);
-  const glow = ctx.createRadialGradient(w * .5, h * .41, 8, w * .5, h * .41, w * .53); glow.addColorStop(0, 'rgba(244,188,110,.26)'); glow.addColorStop(1, 'rgba(244,188,110,0)'); ctx.fillStyle = glow; ctx.fillRect(0, 0, w, h);
+  const flicker = .2 + Math.sin(t * 6.8) * .035 + Math.sin(t * 11.3) * .018;
+  const glow = ctx.createRadialGradient(w * .5, h * .41, 8, w * .5, h * .41, w * .53); glow.addColorStop(0, `rgba(244,188,110,${flicker})`); glow.addColorStop(1, 'rgba(244,188,110,0)'); ctx.fillStyle = glow; ctx.fillRect(0, 0, w, h); flecks(ctx, w, h, '#ffe9bd', 28, t * 5);
   label(ctx, 'A QUIETER KIND OF MAGIC', w / 2, h * .34, w, '#f4d9a5', 15); headline(ctx, 'Peace', w / 2, h * .47, w, '#fff2d1', 98); label(ctx, 'FOR THE SEASON AHEAD', w / 2, h * .53, w, '#f5cf8d', 13);
   paragraph(ctx, v.message, w / 2, h * .66, w, '#fff8e9', 25, 4); addressPair(ctx, v, w, h, h * .80); signature(ctx, w, h);
 }
 function renderFireworks(ctx, t, v, w, h) {
-  background(ctx, 'art-new-year', ['#111f49', '#35213b'], w, h, .1); flecks(ctx, w, h, '#ffe8b1', 44, t * 2);
+  background(ctx, 'art-new-year', ['#111f49', '#35213b'], w, h, .1); flecks(ctx, w, h, '#ffe8b1', 44, t * 2); fireworks(ctx, w, h, t);
   label(ctx, 'HERE’S TO A', w / 2, h * .31, w, '#e8efe2'); headline(ctx, 'Bright', w / 2, h * .43, w, '#f7d58c', 100); headline(ctx, 'New Year', w / 2, h * .51, w, '#fff6e7', 76);
   paragraph(ctx, v.message, w / 2, h * .65, w, '#fff5e3', 25, 4); addressPair(ctx, v, w, h, h * .80); signature(ctx, w, h);
 }
@@ -163,7 +185,7 @@ function renderNewYearCard(ctx, t, v, w, h) {
 function renderBusinessCard(ctx, t, v, w, h) {
   background(ctx, 'art-golden-paper', ['#f1e6d5', '#ded3c0'], w, h, 0); ctx.fillStyle = '#802941'; ctx.fillRect(0, 0, w, h * .19);
   label(ctx, 'WITH GRATITUDE', w / 2, h * .13, w, '#fff1dd', 14); headline(ctx, 'Thank you', w / 2, h * .39, w, '#7d293f', 75, 34); headline(ctx, 'for the trust', w / 2, h * .48, w, '#7d293f', 58, 30);
-  paragraph(ctx, v.message, w / 2, h * .62, w, '#443a38', 24, 4); addressPair(ctx, v, w, h, h * .77, false); signature(ctx, w, h, false);
+  paragraph(ctx, v.message, w / 2, h * .62, w, '#443a38', 24, 4); addressPair(ctx, v, w, h, h * .77, false, true); signature(ctx, w, h, false);
 }
 function renderCelebrate(ctx, t, v, w, h) {
   background(ctx, 'art-hearth', ['#85283e', '#12473d'], w, h, .24); confetti(ctx, w, h, t * .7);
@@ -183,11 +205,11 @@ function renderNewYearPoster(ctx, t, v, w, h) {
 }
 
 export const TEMPLATES = [
-  {id:'aurora',name:'A Season of Thanks',category:'video',short:'A warm, polished thank-you.',description:'A considered year-end thank-you for clients, teams or the people who showed up.',tag:'For appreciation',season:'christmas',art:'art-winter-forest',duration:7,format:'Video · 9:16',sampleMessage:'For all the good things you made possible this year.',render:renderAurora},
-  {id:'hearth',name:'Home for Christmas',category:'video',short:'A personal note for your people.',description:'A gentle Christmas greeting for the friends and family who make a place feel like home.',tag:'For loved ones',season:'christmas',art:'art-hearth',duration:8,format:'Video · 9:16',sampleMessage:'Wishing you warmth, rest, and beautiful moments together.',render:renderHearth},
-  {id:'confetti',name:'Merry Little Moment',category:'video',short:'Bright, but never too much.',description:'A cheerful seasonal note that brings energy without turning into a wall of glitter.',tag:'For a little joy',season:'christmas',art:'art-hearth',duration:6,format:'Video · 9:16',sampleMessage:'Here is to a merry little moment and all the joy still to come.',render:renderConfetti},
-  {id:'candlelight',name:'Peace for the Season',category:'video',short:'A quieter kind of Christmas.',description:'A calm, thoughtful wish for peace, rest and good company.',tag:'For a quiet wish',season:'christmas',art:'art-hearth',duration:7,format:'Video · 9:16',sampleMessage:'Wishing you peace in all the little things this season.',render:renderCandlelight},
-  {id:'fireworks',name:'A Bright New Year',category:'video',short:'A little hope for what is next.',description:'A midnight-blue New Year greeting with room for your own bright thought.',tag:'For New Year',season:'new-year',art:'art-new-year',duration:7,format:'Video · 9:16',sampleMessage:'Here is to fresh starts, brave ideas, and a bright year ahead.',render:renderFireworks},
+  {id:'aurora',name:'A Season of Thanks',category:'video',short:'A warm, polished thank-you.',description:'A considered year-end thank-you for clients, teams or the people who showed up.',tag:'For appreciation',season:'christmas',art:'art-winter-forest',duration:15,format:'Video · 9:16',sampleMessage:'For all the good things you made possible this year.',render:renderAurora},
+  {id:'hearth',name:'Home for Christmas',category:'video',short:'A personal note for your people.',description:'A gentle Christmas greeting for the friends and family who make a place feel like home.',tag:'For loved ones',season:'christmas',art:'art-hearth',duration:15,format:'Video · 9:16',sampleMessage:'Wishing you warmth, rest, and beautiful moments together.',render:renderHearth},
+  {id:'confetti',name:'Merry Little Moment',category:'video',short:'Bright, but never too much.',description:'A cheerful seasonal note that brings energy without turning into a wall of glitter.',tag:'For a little joy',season:'christmas',art:'art-hearth',duration:15,format:'Video · 9:16',sampleMessage:'Here is to a merry little moment and all the joy still to come.',render:renderConfetti},
+  {id:'candlelight',name:'Peace for the Season',category:'video',short:'A quieter kind of Christmas.',description:'A calm, thoughtful wish for peace, rest and good company.',tag:'For a quiet wish',season:'christmas',art:'art-hearth',duration:15,format:'Video · 9:16',sampleMessage:'Wishing you peace in all the little things this season.',render:renderCandlelight},
+  {id:'fireworks',name:'A Bright New Year',category:'video',short:'A little hope for what is next.',description:'A midnight-blue New Year greeting with room for your own bright thought.',tag:'For New Year',season:'new-year',art:'art-new-year',duration:15,format:'Video · 9:16',sampleMessage:'Here is to fresh starts, brave ideas, and a bright year ahead.',render:renderFireworks},
   {id:'paper-star',name:'A Card to Keep',category:'card',short:'An intimate note, simply framed.',description:'A warm paper-inspired card for a message that means more than a quick hello.',tag:'For loved ones',season:'christmas',art:'art-golden-paper',duration:1,format:'Card · 4:5 PNG',sampleMessage:'Sending you peace, joy, and a little sparkle.',render:renderPaperStar},
   {id:'evergreen-card',name:'Season’s Joy',category:'card',short:'Classic evergreen, made personal.',description:'A familiar seasonal palette with a clean, modern finish for friends and family.',tag:'For everyone',season:'christmas',art:'art-winter-forest',duration:1,format:'Card · 4:5 PNG',sampleMessage:'Wishing you a season full of joy and good company.',render:renderEvergreen},
   {id:'new-year-card',name:'Welcome, 2027',category:'card',short:'A fresh start in midnight blue.',description:'A New Year card for sending a little optimism into the year ahead.',tag:'For New Year',season:'new-year',art:'art-new-year',duration:1,format:'Card · 4:5 PNG',sampleMessage:'May the new year bring bright beginnings and kinder days.',render:renderNewYearCard},

@@ -27,8 +27,9 @@ document.getElementById('page-description').textContent = template.description;
 document.title = `${template.name} | EML Christmas Studio`;
 document.getElementById('format-chip').textContent = videoMode ? 'MOTION · 9:16' : `${template.category.toUpperCase()} · 4:5`;
 document.getElementById('share-format').textContent = videoMode ? 'Vertical greeting video' : `${template.category === 'card' ? 'Shareable card' : 'Portrait poster'} · 4:5 PNG`;
-document.getElementById('share-detail').textContent = videoMode ? `${template.duration} seconds · Silent video — add music in your story editor` : 'High-resolution PNG · Made on this device';
+document.getElementById('share-detail').textContent = videoMode ? `${template.duration} seconds · Add music in your social app` : 'High-resolution PNG · Made on this device';
 document.getElementById('download-button').innerHTML = videoMode ? 'Download greeting video <span aria-hidden="true">↓</span>' : 'Download greeting PNG <span aria-hidden="true">↓</span>';
+document.getElementById('share-button').innerHTML = `${videoMode ? 'Share video' : template.category === 'card' ? 'Share card' : 'Share poster'} + greeting + Studio link <span aria-hidden="true">↗</span>`;
 recipientInput.placeholder = template.id === 'business-card' ? 'Customer or partner' : 'Friend, teammate, or customer';
 recipientInput.value = state.recipient;
 senderInput.placeholder = template.category === 'card' && template.id === 'business-card' ? 'Your business or team' : 'Your name or business';
@@ -48,11 +49,6 @@ function shareCaption() {
   return `${greeting} from ${state.name || fallbackName} to ${state.recipient || fallbackRecipient}! Made with EML Christmas Studio.`;
 }
 function updateShareLinks() {
-  const url = sharePageUrl();
-  const caption = shareCaption();
-  document.getElementById('whatsapp-link').href = `https://wa.me/?text=${encodeURIComponent(`${caption} Create yours: ${url}`)}`;
-  document.getElementById('facebook-link').href = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}&quote=${encodeURIComponent(caption)}`;
-  document.getElementById('tiktok-link').href = 'https://www.tiktok.com/upload';
   document.getElementById('youtube-link').href = 'https://www.youtube.com/upload';
 }
 function update() {
@@ -100,6 +96,15 @@ function mimeType() {
   return ['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(type => MediaRecorder.isTypeSupported(type)) || '';
 }
 function extension(mime) { return mime.includes('mp4') ? 'mp4' : 'webm'; }
+function setExportProgress(percent, detail) {
+  const value = Math.max(0, Math.min(100, Math.round(percent)));
+  document.getElementById('export-progress').hidden = false;
+  document.getElementById('progress-fill').style.width = `${value}%`;
+  document.getElementById('progress-track').setAttribute('aria-valuenow', String(value));
+  document.getElementById('progress-percent').textContent = `${value}%`;
+  document.getElementById('progress-detail').textContent = detail;
+}
+function hideExportProgress() { document.getElementById('export-progress').hidden = true; }
 function exportImage() {
   draw(0, finalCtx);
   finalCanvas.toBlob(blob => {
@@ -118,40 +123,52 @@ async function exportVideo() {
     }, 'image/png');
     return;
   }
+  hideExportProgress();
   document.getElementById('download-button').disabled = true;
   document.getElementById('edit-button').disabled = true;
   document.getElementById('share-button').disabled = true;
-  exportMessage.textContent = `Making your ${template.duration}-second greeting on this device…`;
+  exportMessage.textContent = '';
+  document.getElementById('progress-title').textContent = `Rendering your ${template.duration}-second greeting`;
+  setExportProgress(0, 'Setting the scene… your download will start automatically.');
   const chunks = []; const stream = canvas.captureStream(30);
   let recorder;
   try { recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 3500000 }); }
-  catch (_) { stream.getTracks().forEach(track => track.stop()); document.getElementById('download-button').disabled = false; document.getElementById('edit-button').disabled = false; document.getElementById('share-button').disabled = false; exportMessage.textContent = 'Video export is not supported by this browser.'; return; }
-  const started = performance.now();
+  catch (_) { stream.getTracks().forEach(track => track.stop()); hideExportProgress(); document.getElementById('download-button').disabled = false; document.getElementById('edit-button').disabled = false; document.getElementById('share-button').disabled = false; exportMessage.textContent = 'Video export is not supported by this browser.'; return; }
+  const started = performance.now(); let lastProgressUpdate = 0;
   recorder.ondataavailable = event => { if (event.data.size) chunks.push(event.data); };
-  recorder.onerror = () => { stream.getTracks().forEach(track => track.stop()); document.getElementById('download-button').disabled = false; document.getElementById('edit-button').disabled = false; document.getElementById('share-button').disabled = false; exportMessage.textContent = 'The video export did not finish. Your preview is still here—please try again.'; startPreview(); };
+  recorder.onerror = () => { stream.getTracks().forEach(track => track.stop()); hideExportProgress(); document.getElementById('download-button').disabled = false; document.getElementById('edit-button').disabled = false; document.getElementById('share-button').disabled = false; exportMessage.textContent = 'The video export did not finish. Your preview is still here—please try again.'; startPreview(); };
   recorder.onstop = () => {
     stream.getTracks().forEach(track => track.stop());
     const blob = new Blob(chunks, { type: mime });
-    if (!blob.size) { exportMessage.textContent = 'No video data was created. Please try again.'; document.getElementById('download-button').disabled = false; document.getElementById('edit-button').disabled = false; document.getElementById('share-button').disabled = false; startPreview(); return; }
+    if (!blob.size) { hideExportProgress(); exportMessage.textContent = 'No video data was created. Please try again.'; document.getElementById('download-button').disabled = false; document.getElementById('edit-button').disabled = false; document.getElementById('share-button').disabled = false; startPreview(); return; }
     state.lastBlob = blob; state.lastMime = mime; state.lastFilename = `eml-christmas-${template.id}.${extension(mime)}`;
-    downloadBlob(blob, state.lastFilename); exportMessage.textContent = `Your ${extension(mime).toUpperCase()} is downloaded and ready to send.`;
+    downloadBlob(blob, state.lastFilename); setExportProgress(100, 'Finished — your video is downloading now.');
+    document.getElementById('progress-title').textContent = 'Your greeting is ready';
+    exportMessage.textContent = `Your ${extension(mime).toUpperCase()} is downloaded and ready to send.`;
     document.getElementById('download-button').disabled = false; document.getElementById('edit-button').disabled = false; document.getElementById('share-button').disabled = false; startPreview();
   };
   recorder.start();
   const capture = now => {
     const elapsed = (now - started) / 1000; draw(Math.min(elapsed, template.duration));
-    if (elapsed < template.duration) requestAnimationFrame(capture); else setTimeout(() => { if (recorder.state !== 'inactive') recorder.stop(); }, 180);
+    if (now - lastProgressUpdate > 180 || elapsed >= template.duration) {
+      lastProgressUpdate = now;
+      const percent = Math.min(96, (elapsed / template.duration) * 96);
+      const secondsLeft = Math.max(0, Math.ceil(template.duration - elapsed));
+      setExportProgress(percent, secondsLeft ? `Animating frames · about ${secondsLeft}s left` : 'Finalizing your video…');
+    }
+    if (elapsed < template.duration) requestAnimationFrame(capture);
+    else { setExportProgress(98, 'Finishing the video and preparing your download…'); setTimeout(() => { if (recorder.state !== 'inactive') recorder.stop(); }, 180); }
   };
   requestAnimationFrame(capture);
 }
 async function shareFile() {
-  if (!state.lastBlob) { exportMessage.textContent = `Download your ${videoMode ? 'video' : 'PNG'} first to share the file. You can still send the Studio link below.`; return; }
+  if (!state.lastBlob) { exportMessage.textContent = `Download your ${videoMode ? 'video' : 'PNG'} first. The saved file will then be available to share.`; return; }
   const file = new File([state.lastBlob], state.lastFilename, { type: state.lastMime });
   if (navigator.canShare?.({ files: [file] }) && navigator.share) {
-    try { await navigator.share({ files: [file], title: template.name, text: shareCaption(), url: sharePageUrl() }); exportMessage.textContent = 'Your file and Studio link are ready in the share sheet.'; return; }
+    try { await navigator.share({ files: [file], title: template.name, text: shareCaption(), url: sharePageUrl() }); exportMessage.textContent = 'Choose an app from the share menu to send your greeting.'; return; }
     catch (error) { if (error?.name === 'AbortError') { exportMessage.textContent = 'Share cancelled. Your download is still ready.'; return; } }
   }
-  downloadBlob(state.lastBlob, state.lastFilename); exportMessage.textContent = 'This browser cannot attach files from the share sheet, so your download is ready. Open WhatsApp or Facebook below and attach it there.';
+  exportMessage.textContent = 'This browser cannot open a file share menu. Your video is downloaded; upload it in YouTube or attach it from your gallery in a messaging app.';
 }
 async function copyText(text) {
   try { await navigator.clipboard.writeText(text); return true; } catch (_) {
@@ -165,12 +182,11 @@ async function copyShareText() {
   const copied = await copyText(shareText());
   exportMessage.textContent = copied ? 'Caption and Studio link copied.' : `Copy this caption and Studio link: ${shareText()}`;
 }
-async function prepareUploadLink(event) {
-  const platform = event.currentTarget.dataset.platform;
+async function prepareYouTubeLink() {
   const copied = await copyText(shareText());
   exportMessage.textContent = copied
-    ? `${platform}: caption and Studio link copied. Upload your download and paste the caption there.`
-    : `Upload your download to ${platform} and add this caption: ${shareText()}`;
+    ? 'Greeting and Studio link copied. Select your downloaded video in YouTube, then paste the greeting as its caption.'
+    : `Select your downloaded video in YouTube, then use this greeting: ${shareText()}`;
 }
 
 recipientInput.addEventListener('input', update);
@@ -181,9 +197,7 @@ document.getElementById('edit-button').addEventListener('click', () => setStep(1
 document.getElementById('download-button').addEventListener('click', () => videoMode ? exportVideo() : exportImage());
 document.getElementById('share-button').addEventListener('click', shareFile);
 document.getElementById('copy-share-link').addEventListener('click', copyShareText);
-document.getElementById('tiktok-link').dataset.platform = 'TikTok';
-document.getElementById('youtube-link').dataset.platform = 'YouTube';
-for (const id of ['tiktok-link', 'youtube-link']) document.getElementById(id).addEventListener('click', prepareUploadLink);
+document.getElementById('youtube-link').addEventListener('click', prepareYouTubeLink);
 document.getElementById('logo-field').addEventListener('change', event => {
   const file = event.currentTarget.files?.[0]; if (!file) return;
   if (file.size > 6 * 1024 * 1024) { exportMessage.textContent = 'That logo is over 6 MB. Choose a smaller image to keep everything quick.'; event.currentTarget.value = ''; return; }

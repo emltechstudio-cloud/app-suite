@@ -52,15 +52,18 @@
     <section id="share-step" class="share-panel" aria-labelledby="share-title" hidden>
       <div class="share-copy"><p class="panel-kicker">02 / READY WHEN YOU ARE</p><h2 id="share-title">That’s the <em>feeling.</em></h2><p id="share-description">Your finished greeting is ready to leave the studio. Download it or share it from your device.</p><div class="share-meta"><span class="share-check" aria-hidden="true">✓</span><span><b id="share-format">Vertical greeting</b><small id="share-detail">Made on this device · no account needed</small></span></div><div class="share-actions">
           <button id="download-button" class="button button-primary full" type="button">Download greeting <span aria-hidden="true">↓</span></button>
-          <button id="share-button" class="button button-secondary full" type="button">Share saved media + caption + Studio link <span aria-hidden="true">↗</span></button>
-          <div class="share-platforms" aria-label="Open a social platform">
-            <a id="whatsapp-link" class="platform-link" href="https://wa.me/" target="_blank" rel="noopener noreferrer">WhatsApp</a>
-            <a id="facebook-link" class="platform-link" href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer">Facebook</a>
-            <a id="tiktok-link" class="platform-link" href="https://www.tiktok.com/upload" target="_blank" rel="noopener noreferrer">TikTok</a>
-            <a id="youtube-link" class="platform-link" href="https://www.youtube.com/upload" target="_blank" rel="noopener noreferrer">YouTube</a>
-            <button id="copy-share-link" class="platform-link copy-platform" type="button">Copy caption + Studio link</button>
+          <button id="share-button" class="button button-secondary full" type="button">Share greeting + Studio link <span aria-hidden="true">↗</span></button>
+          <div id="export-progress" class="export-progress" hidden>
+            <div class="progress-art" aria-hidden="true"><span>✦</span><i></i></div>
+            <div class="progress-copy"><strong id="progress-title">Bringing your greeting to life</strong><span id="progress-detail">Preparing the animation…</span></div>
+            <span id="progress-percent" class="progress-percent">0%</span>
+            <div id="progress-track" class="progress-track" role="progressbar" aria-label="Video export progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="progress-fill"></span></div>
           </div>
-          <p class="share-help">The share button sends your saved media, caption and Studio link to your phone’s share menu; choose a compatible app there. WhatsApp and Facebook links carry the Studio link. TikTok and YouTube open their upload pages and copy the caption for you—attach your download there. Videos are silent, so add music in the app.</p>
+          <div class="share-platforms" aria-label="More sharing options">
+            <a id="youtube-link" class="platform-link" href="https://www.youtube.com/upload" target="_blank" rel="noopener noreferrer">Upload to YouTube</a>
+            <button id="copy-share-link" class="platform-link copy-platform" type="button">Copy greeting + Studio link</button>
+          </div>
+          <p class="share-help">Share opens your phone’s menu with the saved file, greeting and Studio link. If WhatsApp supports video sharing on your phone, choose it there to send the video—not just a text link. YouTube opens its upload page so you can select the downloaded video. Videos are silent; add music in your social app.</p>
           <button id="edit-button" class="button button-quiet full" type="button">← Back to my message</button>
           <div id="export-message" class="export-message" role="status" aria-live="polite"></div>
         </div></div>
