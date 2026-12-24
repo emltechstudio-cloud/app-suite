@@ -100,11 +100,23 @@ function setStep(step) {
 function downloadBlob(blob, filename) {
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a'); link.href = url; link.download = filename; link.rel = 'noopener'; link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1500);
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
 }
 function mimeType() {
   if (!window.MediaRecorder) return '';
-  return ['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(type => MediaRecorder.isTypeSupported(type)) || '';
+  return ['video/webm;codecs=vp8','video/mp4;codecs=avc1.42E01E','video/webm;codecs=vp9','video/webm'].find(type => MediaRecorder.isTypeSupported(type)) || '';
+}
+function probeVideoDuration(blob) {
+  return new Promise(resolve => {
+    const video = document.createElement('video'); const url = URL.createObjectURL(blob); let settled = false;
+    const finish = value => {
+      if (settled) return; settled = true; window.clearTimeout(timer); video.pause(); video.removeAttribute('src'); video.load(); video.remove(); URL.revokeObjectURL(url); resolve(value);
+    };
+    const timer = window.setTimeout(() => finish(null), 5000);
+    video.preload = 'metadata'; video.muted = true;
+    video.addEventListener('loadedmetadata', () => finish(Number.isFinite(video.duration) ? video.duration : null), { once: true });
+    video.addEventListener('error', () => finish(null), { once: true }); video.src = url;
+  });
 }
 function extension(mime) { return mime.includes('mp4') ? 'mp4' : 'webm'; }
 function setExportProgress(percent, detail) {
@@ -140,34 +152,55 @@ async function exportVideo() {
   document.getElementById('share-button').disabled = true;
   exportMessage.textContent = '';
   const exportDuration = state.duration;
+  const androidProfile = /Android/i.test(navigator.userAgent);
   document.getElementById('progress-title').textContent = `Rendering your ${exportDuration}-second greeting`;
-  setExportProgress(0, 'Setting the scene… your download will start automatically.');
-  const chunks = []; const stream = finalCanvas.captureStream(30);
+  setExportProgress(0, androidProfile ? 'Using a mobile-safe recording profile…' : 'Setting the scene… your download will start automatically.');
+  const recordCanvas = androidProfile ? document.createElement('canvas') : finalCanvas;
+  if (androidProfile) {
+    recordCanvas.width = 416; recordCanvas.height = 740;
+    recordCanvas.setAttribute('aria-hidden', 'true');
+    recordCanvas.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none;z-index:-1';
+    document.body.append(recordCanvas);
+  }
+  const recordCtx = androidProfile ? recordCanvas.getContext('2d', { alpha: false }) : finalCtx;
+  const recordFrame = time => {
+    draw(time, finalCtx);
+    if (androidProfile) recordCtx.drawImage(finalCanvas, 0, 0, recordCanvas.width, recordCanvas.height);
+  };
+  recordFrame(0);
+  const frameRate = androidProfile ? 24 : 30;
+  const chunks = []; const stream = recordCanvas.captureStream(frameRate);
   let recorder;
-  try { recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 3500000 }); }
-  catch (_) { stream.getTracks().forEach(track => track.stop()); hideExportProgress(); document.getElementById('download-button').disabled = false; document.getElementById('edit-button').disabled = false; document.getElementById('share-button').disabled = false; exportMessage.textContent = 'Video export is not supported by this browser.'; return; }
+  try { recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: androidProfile ? 1400000 : 3500000 }); }
+  catch (_) { stream.getTracks().forEach(track => track.stop()); if (androidProfile) recordCanvas.remove(); hideExportProgress(); document.getElementById('download-button').disabled = false; document.getElementById('edit-button').disabled = false; document.getElementById('share-button').disabled = false; exportMessage.textContent = 'Video export is not supported by this browser.'; return; }
   let started = 0; let lastProgressUpdate = 0; let animationFrame = 0; let durationTimer = 0; let stopTimer = 0; let finalizing = false;
   recorder.ondataavailable = event => { if (event.data.size) chunks.push(event.data); };
   recorder.onerror = () => {
     window.clearTimeout(durationTimer); window.clearTimeout(stopTimer); if (animationFrame) cancelAnimationFrame(animationFrame);
-    stream.getTracks().forEach(track => track.stop()); hideExportProgress();
+    stream.getTracks().forEach(track => track.stop()); if (androidProfile) recordCanvas.remove(); hideExportProgress();
     document.getElementById('download-button').disabled = false; document.getElementById('edit-button').disabled = false; document.getElementById('share-button').disabled = false;
     exportMessage.textContent = 'The video export did not finish. Your preview is still here—please try again.'; draw(0, finalCtx);
   };
-  recorder.onstop = () => {
+  recorder.onstop = async () => {
     window.clearTimeout(durationTimer); window.clearTimeout(stopTimer); if (animationFrame) cancelAnimationFrame(animationFrame);
-    stream.getTracks().forEach(track => track.stop());
-    const blob = new Blob(chunks, { type: mime });
+    stream.getTracks().forEach(track => track.stop()); if (androidProfile) recordCanvas.remove();
+    const actualMime = recorder.mimeType || mime; const blob = new Blob(chunks, { type: actualMime });
     if (!blob.size) { hideExportProgress(); exportMessage.textContent = 'No video data was created. Please try again.'; document.getElementById('download-button').disabled = false; document.getElementById('edit-button').disabled = false; document.getElementById('share-button').disabled = false; draw(0, finalCtx); return; }
-    state.lastBlob = blob; state.lastMime = mime; state.lastFilename = `eml-christmas-${template.id}.${extension(mime)}`;
+    const encodedDuration = await probeVideoDuration(blob);
+    if (Number.isFinite(encodedDuration) && encodedDuration < exportDuration - 1) {
+      state.lastBlob = null; state.lastMime = ''; state.lastFilename = ''; hideExportProgress();
+      exportMessage.textContent = `Your phone encoded only ${encodedDuration.toFixed(1)} seconds of the ${exportDuration}-second video. The incomplete file was not downloaded. Please retry; if it happens again, tell us your phone model and browser.`;
+      document.getElementById('download-button').disabled = false; document.getElementById('edit-button').disabled = false; document.getElementById('share-button').disabled = false; draw(0, finalCtx); return;
+    }
+    state.lastBlob = blob; state.lastMime = actualMime; state.lastFilename = `eml-christmas-${template.id}.${extension(actualMime)}`;
     downloadBlob(blob, state.lastFilename); setExportProgress(100, 'Finished — your video is downloading now.');
     document.getElementById('progress-title').textContent = 'Your greeting is ready';
-    exportMessage.textContent = `Your ${extension(mime).toUpperCase()} is downloaded and ready to send.`;
+    exportMessage.textContent = `Your ${extension(actualMime).toUpperCase()} is downloaded and ready to send.`;
     document.getElementById('download-button').disabled = false; document.getElementById('edit-button').disabled = false; document.getElementById('share-button').disabled = false;
   };
   const finishCapture = () => {
     if (finalizing || recorder.state === 'inactive') return;
-    finalizing = true; window.clearTimeout(durationTimer); draw(exportDuration, finalCtx);
+    finalizing = true; window.clearTimeout(durationTimer); recordFrame(exportDuration);
     setExportProgress(98, 'Finishing the video and preparing your download…');
     stopTimer = window.setTimeout(() => { if (recorder.state !== 'inactive') recorder.stop(); }, 180);
   };
@@ -175,7 +208,7 @@ async function exportVideo() {
   started = performance.now();
   const capture = now => {
     if (finalizing || recorder.state === 'inactive') return;
-    const elapsed = Math.max(0, (now - started) / 1000); draw(Math.min(elapsed, exportDuration), finalCtx);
+    const elapsed = Math.max(0, (now - started) / 1000); recordFrame(Math.min(elapsed, exportDuration));
     if (now - lastProgressUpdate > 180 || elapsed >= exportDuration) {
       lastProgressUpdate = now;
       const percent = Math.min(96, (elapsed / exportDuration) * 96);
