@@ -14,13 +14,13 @@ Open `http://localhost:3000`.
 
 The gallery at `index.html` is the discoverable, shareable entry point. It presents a deliberately small collection of 12 designs: five animated vertical greetings, five cards and two portrait posters. Visitors can filter by format or occasion; campaign links can open the Christmas or New Year card subset directly.
 
-Choosing a design opens `create.html?template=<id>`, a dedicated, installable-app-style editor. It has a live local preview and two simple steps: personalize a sender name/message (plus an optional local logo), then review, download or share the result. Motion designs export as MP4 or WebM where supported; cards and posters export as 4:5 PNGs. Nothing is uploaded and no account is required. If video recording is unavailable, the editor offers a PNG preview fallback.
+Choosing a design opens `create.html?template=<id>`, a dedicated, installable-app-style editor. It has a live local preview and two simple steps: personalize a recipient and sender name, a message, and an optional local logo, then review, download or share the result. The native share sheet can pass the saved local file, a pre-rendered To/From caption and the Studio link to compatible apps. WhatsApp and Facebook shortcuts share the Studio page; TikTok and YouTube open upload pages and copy the caption, so the saved video must be attached and posted there. A website cannot force a destination app or publish on the user’s behalf. Motion designs export as MP4 or WebM where supported; videos are silent so users can add music in their story editor. Cards and posters export as 4:5 PNGs. Nothing is uploaded and no account is required. If video recording is unavailable, the editor offers a PNG preview fallback.
 
 Four compressed, text-free seasonal scenes in `assets/` provide the artwork. Template copy is drawn dynamically over the artwork so greetings remain personal and editable. The EML signature is retained in exports.
 
 ## PWA and deployment
 
-The app has no required backend or analytics dependency. `sw.js` caches the gallery, dedicated editor, artwork and styles in `eml-christmas-studio-v5`; the manifest starts the PWA at the gallery. The install page is `install.html`.
+The app has no required backend or analytics dependency. `sw.js` caches the gallery, dedicated editor, artwork and styles in `eml-christmas-studio-v6`; the manifest starts the PWA at the gallery. The install page is `install.html`.
 
 The public gallery route is `https://apps.emltechstudio.space/christmas/`. It declares that canonical URL and uses `assets/christmas-studio-social-og.jpg` for Open Graph and Twitter previews. The official site campaign links to the gallery and directly to the card filters.
 

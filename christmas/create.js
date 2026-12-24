@@ -2,11 +2,13 @@ import { getTemplate, renderTemplate } from './templates.js';
 
 const qs = new URLSearchParams(location.search);
 const template = getTemplate(qs.get('template'));
+const STUDIO_URL = 'https://apps.emltechstudio.space/christmas/';
 const canvas = document.getElementById('preview-canvas');
 const finalCanvas = document.getElementById('final-canvas');
 const ctx = canvas.getContext('2d');
 const finalCtx = finalCanvas.getContext('2d');
 const messageInput = document.getElementById('message-field');
+const recipientInput = document.getElementById('recipient-field');
 const senderInput = document.getElementById('sender-field');
 const messageCount = document.getElementById('message-count');
 const exportMessage = document.getElementById('export-message');
@@ -14,7 +16,8 @@ const videoMode = template.category === 'video';
 const width = videoMode ? 720 : 960;
 const height = videoMode ? 1280 : 1200;
 const fallbackName = template.category === 'poster' ? 'You' : template.category === 'card' && template.id === 'business-card' ? 'Your Business' : 'Your Name';
-const state = { name: fallbackName, message: template.sampleMessage || '', logoImage: null, lastBlob: null, lastMime: '', lastFilename: '' };
+const fallbackRecipient = template.id === 'business-card' ? 'Customer' : template.category === 'poster' ? 'You' : 'Friend';
+const state = { recipient: fallbackRecipient, name: fallbackName, message: template.sampleMessage || '', logoImage: null, lastBlob: null, lastMime: '', lastFilename: '' };
 let previewFrame = 0;
 let currentStep = 1;
 
@@ -24,20 +27,42 @@ document.getElementById('page-description').textContent = template.description;
 document.title = `${template.name} | EML Christmas Studio`;
 document.getElementById('format-chip').textContent = videoMode ? 'MOTION · 9:16' : `${template.category.toUpperCase()} · 4:5`;
 document.getElementById('share-format').textContent = videoMode ? 'Vertical greeting video' : `${template.category === 'card' ? 'Shareable card' : 'Portrait poster'} · 4:5 PNG`;
-document.getElementById('share-detail').textContent = videoMode ? `${template.duration} seconds · Made on this device` : 'High-resolution PNG · Made on this device';
+document.getElementById('share-detail').textContent = videoMode ? `${template.duration} seconds · Silent video — add music in your story editor` : 'High-resolution PNG · Made on this device';
 document.getElementById('download-button').innerHTML = videoMode ? 'Download greeting video <span aria-hidden="true">↓</span>' : 'Download greeting PNG <span aria-hidden="true">↓</span>';
+recipientInput.placeholder = template.id === 'business-card' ? 'Customer or partner' : 'Friend, teammate, or customer';
+recipientInput.value = state.recipient;
 senderInput.placeholder = template.category === 'card' && template.id === 'business-card' ? 'Your business or team' : 'Your name or business';
 senderInput.value = state.name;
 messageInput.value = state.message;
 messageCount.textContent = `${messageInput.value.length} / 180`;
 
 function draw(time = 0, targetCtx = ctx) { renderTemplate(template, targetCtx, time, state, width, height); }
+function sharePageUrl() {
+  const url = new URL(STUDIO_URL);
+  url.searchParams.set('category', template.category);
+  if (template.season !== 'both') url.searchParams.set('season', template.season);
+  return url.href;
+}
+function shareCaption() {
+  const greeting = template.season === 'new-year' ? 'Happy New Year' : template.season === 'christmas' ? "Season's greetings" : 'Warm wishes';
+  return `${greeting} from ${state.name || fallbackName} to ${state.recipient || fallbackRecipient}! Made with EML Christmas Studio.`;
+}
+function updateShareLinks() {
+  const url = sharePageUrl();
+  const caption = shareCaption();
+  document.getElementById('whatsapp-link').href = `https://wa.me/?text=${encodeURIComponent(`${caption} Create yours: ${url}`)}`;
+  document.getElementById('facebook-link').href = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}&quote=${encodeURIComponent(caption)}`;
+  document.getElementById('tiktok-link').href = 'https://www.tiktok.com/upload';
+  document.getElementById('youtube-link').href = 'https://www.youtube.com/upload';
+}
 function update() {
   state.lastBlob = null; state.lastFilename = ''; state.lastMime = '';
   exportMessage.textContent = '';
+  state.recipient = recipientInput.value.trim() || fallbackRecipient;
   state.name = senderInput.value.trim() || fallbackName;
   state.message = messageInput.value.trim() || template.sampleMessage;
   messageCount.textContent = `${messageInput.value.length} / 180`;
+  updateShareLinks();
   draw();
   if (currentStep === 2) draw(0, finalCtx);
 }
@@ -120,21 +145,45 @@ async function exportVideo() {
   requestAnimationFrame(capture);
 }
 async function shareFile() {
-  if (!state.lastBlob) { exportMessage.textContent = videoMode ? 'Download your video first; then share the file from your device.' : 'Download your PNG first; then share the file from your device.'; return; }
+  if (!state.lastBlob) { exportMessage.textContent = `Download your ${videoMode ? 'video' : 'PNG'} first to share the file. You can still send the Studio link below.`; return; }
   const file = new File([state.lastBlob], state.lastFilename, { type: state.lastMime });
   if (navigator.canShare?.({ files: [file] }) && navigator.share) {
-    try { await navigator.share({ files: [file], title: template.name, text: 'Made with EML Christmas Studio' }); exportMessage.textContent = 'Share sheet opened.'; return; }
+    try { await navigator.share({ files: [file], title: template.name, text: shareCaption(), url: sharePageUrl() }); exportMessage.textContent = 'Your file and Studio link are ready in the share sheet.'; return; }
     catch (error) { if (error?.name === 'AbortError') { exportMessage.textContent = 'Share cancelled. Your download is still ready.'; return; } }
   }
-  downloadBlob(state.lastBlob, state.lastFilename); exportMessage.textContent = 'Direct sharing is not available here, so we downloaded the file again for you.';
+  downloadBlob(state.lastBlob, state.lastFilename); exportMessage.textContent = 'This browser cannot attach files from the share sheet, so your download is ready. Open WhatsApp or Facebook below and attach it there.';
+}
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch (_) {
+    const field = document.createElement('textarea'); field.value = text; field.setAttribute('readonly', '');
+    field.style.position = 'fixed'; field.style.opacity = '0'; document.body.appendChild(field); field.select();
+    let copied = false; try { copied = document.execCommand('copy'); } catch (_) {} field.remove(); return copied;
+  }
+}
+function shareText() { return `${shareCaption()} Create yours: ${sharePageUrl()}`; }
+async function copyShareText() {
+  const copied = await copyText(shareText());
+  exportMessage.textContent = copied ? 'Caption and Studio link copied.' : `Copy this caption and Studio link: ${shareText()}`;
+}
+async function prepareUploadLink(event) {
+  const platform = event.currentTarget.dataset.platform;
+  const copied = await copyText(shareText());
+  exportMessage.textContent = copied
+    ? `${platform}: caption and Studio link copied. Upload your download and paste the caption there.`
+    : `Upload your download to ${platform} and add this caption: ${shareText()}`;
 }
 
+recipientInput.addEventListener('input', update);
 senderInput.addEventListener('input', update);
 messageInput.addEventListener('input', update);
 document.getElementById('continue-button').addEventListener('click', () => { update(); setStep(2); });
 document.getElementById('edit-button').addEventListener('click', () => setStep(1));
 document.getElementById('download-button').addEventListener('click', () => videoMode ? exportVideo() : exportImage());
 document.getElementById('share-button').addEventListener('click', shareFile);
+document.getElementById('copy-share-link').addEventListener('click', copyShareText);
+document.getElementById('tiktok-link').dataset.platform = 'TikTok';
+document.getElementById('youtube-link').dataset.platform = 'YouTube';
+for (const id of ['tiktok-link', 'youtube-link']) document.getElementById(id).addEventListener('click', prepareUploadLink);
 document.getElementById('logo-field').addEventListener('change', event => {
   const file = event.currentTarget.files?.[0]; if (!file) return;
   if (file.size > 6 * 1024 * 1024) { exportMessage.textContent = 'That logo is over 6 MB. Choose a smaller image to keep everything quick.'; event.currentTarget.value = ''; return; }

@@ -33,7 +33,8 @@
         <h2 id="personalize-title">Put it into<br><em>your own words.</em></h2>
         <p class="form-intro">Keep it short, keep it yours. You can always go back and change it.</p>
         <form id="personalization-form">
-          <div class="field-group"><label for="sender-field" id="sender-label">From</label><input id="sender-field" name="sender" maxlength="48" autocomplete="name" placeholder="Your name or business"><span class="field-hint">A name, team or business.</span></div>
+          <div class="field-group"><label for="recipient-field">To</label><input id="recipient-field" name="recipient" maxlength="36" autocomplete="off" placeholder="Friend, teammate, or customer"><span class="field-hint">Who are you making this for?</span></div>
+          <div class="field-group"><label for="sender-field" id="sender-label">From</label><input id="sender-field" name="sender" maxlength="36" autocomplete="name" placeholder="Your name or business"><span class="field-hint">Your name, team, or business.</span></div>
           <div class="field-group"><div class="label-row"><label for="message-field">Your message</label><span id="message-count">0 / 180</span></div><textarea id="message-field" name="message" maxlength="180" rows="4" placeholder="A simple, heartfelt note…"></textarea><span class="field-hint">A few lines look best on your design.</span></div>
           <div class="field-group"><label for="logo-field">Add a logo <span class="optional">OPTIONAL</span></label><label class="file-picker" for="logo-field"><span id="logo-name">Choose an image from this device</span><b>Browse</b><input id="logo-field" type="file" accept="image/png,image/jpeg,image/webp"></label><button class="clear-logo" type="button" id="clear-logo" hidden>Remove image</button></div>
           <div class="privacy-note"><span aria-hidden="true">✦</span><p>Your words and images stay on this device. Nothing is uploaded.</p></div>
@@ -49,7 +50,20 @@
     </section>
 
     <section id="share-step" class="share-panel" aria-labelledby="share-title" hidden>
-      <div class="share-copy"><p class="panel-kicker">02 / READY WHEN YOU ARE</p><h2 id="share-title">That’s the <em>feeling.</em></h2><p id="share-description">Your finished greeting is ready to leave the studio. Download it or share it from your device.</p><div class="share-meta"><span class="share-check" aria-hidden="true">✓</span><span><b id="share-format">Vertical greeting</b><small id="share-detail">Made on this device · no account needed</small></span></div><div class="share-actions"><button id="download-button" class="button button-primary full" type="button">Download greeting <span aria-hidden="true">↓</span></button><button id="share-button" class="button button-secondary full" type="button">Share from device <span aria-hidden="true">↗</span></button><button id="edit-button" class="button button-quiet full" type="button">← Back to my message</button><div id="export-message" class="export-message" role="status" aria-live="polite"></div></div></div>
+      <div class="share-copy"><p class="panel-kicker">02 / READY WHEN YOU ARE</p><h2 id="share-title">That’s the <em>feeling.</em></h2><p id="share-description">Your finished greeting is ready to leave the studio. Download it or share it from your device.</p><div class="share-meta"><span class="share-check" aria-hidden="true">✓</span><span><b id="share-format">Vertical greeting</b><small id="share-detail">Made on this device · no account needed</small></span></div><div class="share-actions">
+          <button id="download-button" class="button button-primary full" type="button">Download greeting <span aria-hidden="true">↓</span></button>
+          <button id="share-button" class="button button-secondary full" type="button">Share saved media + caption + Studio link <span aria-hidden="true">↗</span></button>
+          <div class="share-platforms" aria-label="Open a social platform">
+            <a id="whatsapp-link" class="platform-link" href="https://wa.me/" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+            <a id="facebook-link" class="platform-link" href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer">Facebook</a>
+            <a id="tiktok-link" class="platform-link" href="https://www.tiktok.com/upload" target="_blank" rel="noopener noreferrer">TikTok</a>
+            <a id="youtube-link" class="platform-link" href="https://www.youtube.com/upload" target="_blank" rel="noopener noreferrer">YouTube</a>
+            <button id="copy-share-link" class="platform-link copy-platform" type="button">Copy caption + Studio link</button>
+          </div>
+          <p class="share-help">The share button sends your saved media, caption and Studio link to your phone’s share menu; choose a compatible app there. WhatsApp and Facebook links carry the Studio link. TikTok and YouTube open their upload pages and copy the caption for you—attach your download there. Videos are silent, so add music in the app.</p>
+          <button id="edit-button" class="button button-quiet full" type="button">← Back to my message</button>
+          <div id="export-message" class="export-message" role="status" aria-live="polite"></div>
+        </div></div>
       <div class="final-preview"><div class="final-preview-label">YOUR FINISHED DESIGN</div><div class="final-canvas-wrap"><canvas id="final-canvas" width="720" height="1280" aria-label="Final greeting preview"></canvas></div><span class="final-device-note">Ready to share anywhere.</span></div>
     </section>
   </main>

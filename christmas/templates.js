@@ -72,6 +72,18 @@ function signature(ctx, w, h, light = true) {
   ctx.save(); ctx.textAlign = 'center'; ctx.fillStyle = light ? 'rgba(255,248,231,.76)' : 'rgba(45,32,39,.7)';
   ctx.font = '600 15px "DM Sans", sans-serif'; ctx.fillText('Made with care · EML Tech Studio', w / 2, h - 27); ctx.restore();
 }
+
+function addressPair(ctx, values, w, h, y, light = true) {
+  const lines = [`TO · ${values.recipient || 'Friend'}`, `FROM · ${values.name || 'Your Name'}`];
+  ctx.save(); ctx.textAlign = 'center';
+  const size = Math.max(15, w * .022);
+  lines.forEach((text, index) => {
+    ctx.fillStyle = light ? (index ? '#f1d39a' : 'rgba(255,248,231,.84)') : (index ? '#285345' : '#70584d');
+    fitLine(ctx, text, '"DM Sans", sans-serif', w * .86, size, 13, 700);
+    ctx.fillText(text, w / 2, y + index * h * .028);
+  });
+  ctx.restore();
+}
 function drawLogo(ctx, values, x, y, maxSize = 74) {
   const image = values.logoImage; if (!image?.complete || !image.naturalWidth) return;
   const scale = Math.min(maxSize / image.naturalWidth, maxSize / image.naturalHeight);
@@ -107,67 +119,67 @@ function confetti(ctx, w, h, t = 0) {
 function renderAurora(ctx, t, v, w, h) {
   const rise = ease(clamp(t / 1.2)); background(ctx, 'art-winter-forest', ['#153b36', '#151b2e'], w, h, .27); flecks(ctx, w, h, '#fff5dc', 42, t * 12);
   label(ctx, 'A SEASON OF', w / 2, h * .31 - (1 - rise) * 12, w, '#d8e9cf'); headline(ctx, 'Thanks', w / 2, h * .43, w, '#fff4dc', 98);
-  paragraph(ctx, v.message, w / 2, h * .56, w, '#fff8eb', 26, 4); drawLogo(ctx, v, w / 2, h * .79, 76);
-  ctx.fillStyle = '#f4d39e'; ctx.textAlign = 'center'; ctx.font = '700 23px "DM Sans", sans-serif'; ctx.fillText(v.name || 'Your Name', w / 2, h * .86); signature(ctx, w, h);
+  paragraph(ctx, v.message, w / 2, h * .56, w, '#fff8eb', 26, 4); drawLogo(ctx, v, w / 2, h * .73, 76);
+  addressPair(ctx, v, w, h, h * .84); signature(ctx, w, h);
 }
 function renderHearth(ctx, t, v, w, h) {
   background(ctx, 'art-hearth', ['#642a3a', '#2c1c27'], w, h, .16); flecks(ctx, w, h, '#ffe9bd', 23, t * 4);
-  label(ctx, 'HOME FOR CHRISTMAS', w / 2, h * .28, w, '#f7e2ba'); headline(ctx, 'Dear', w / 2, h * .41, w, '#fff8e9', 78); headline(ctx, v.name || 'Friend', w / 2, h * .51, w, '#f6d99f', 80, 34);
+  label(ctx, 'HOME FOR CHRISTMAS', w / 2, h * .28, w, '#f7e2ba'); headline(ctx, 'Dear', w / 2, h * .41, w, '#fff8e9', 78); addressPair(ctx, v, w, h, h * .53);
   paragraph(ctx, v.message, w / 2, h * .65, w, '#fff7e9', 25, 4); drawLogo(ctx, v, w / 2, h * .82, 62); signature(ctx, w, h);
 }
 function renderConfetti(ctx, t, v, w, h) {
   background(ctx, 'art-hearth', ['#7d293e', '#163e38'], w, h, .24); confetti(ctx, w, h, t); frame(ctx, w, h, 'rgba(255,245,222,.56)', 35, 30);
   label(ctx, 'A LITTLE MORE JOY', w / 2, h * .32, w, '#fff0ce'); headline(ctx, 'Merry', w / 2, h * .44, w, '#fff9e9', 91); headline(ctx, 'Moment', w / 2, h * .53, w, '#f8d58d', 76);
-  paragraph(ctx, v.message, w / 2, h * .67, w, '#fff9eb', 24, 3); ctx.textAlign = 'center'; ctx.fillStyle = '#d6e9c6'; ctx.font = '700 22px "DM Sans", sans-serif'; ctx.fillText(v.name || 'Your Name', w / 2, h * .84); signature(ctx, w, h);
+  paragraph(ctx, v.message, w / 2, h * .67, w, '#fff9eb', 24, 3); addressPair(ctx, v, w, h, h * .79); signature(ctx, w, h);
 }
 function renderCandlelight(ctx, t, v, w, h) {
   background(ctx, 'art-hearth', ['#143c36', '#122c32'], w, h, .37);
   const glow = ctx.createRadialGradient(w * .5, h * .41, 8, w * .5, h * .41, w * .53); glow.addColorStop(0, 'rgba(244,188,110,.26)'); glow.addColorStop(1, 'rgba(244,188,110,0)'); ctx.fillStyle = glow; ctx.fillRect(0, 0, w, h);
   label(ctx, 'A QUIETER KIND OF MAGIC', w / 2, h * .34, w, '#f4d9a5', 15); headline(ctx, 'Peace', w / 2, h * .47, w, '#fff2d1', 98); label(ctx, 'FOR THE SEASON AHEAD', w / 2, h * .53, w, '#f5cf8d', 13);
-  paragraph(ctx, v.message, w / 2, h * .66, w, '#fff8e9', 25, 4); ctx.textAlign = 'center'; ctx.fillStyle = '#e8cb9e'; ctx.font = '700 22px "DM Sans", sans-serif'; ctx.fillText(v.name || 'Your Name', w / 2, h * .83); signature(ctx, w, h);
+  paragraph(ctx, v.message, w / 2, h * .66, w, '#fff8e9', 25, 4); addressPair(ctx, v, w, h, h * .80); signature(ctx, w, h);
 }
 function renderFireworks(ctx, t, v, w, h) {
   background(ctx, 'art-new-year', ['#111f49', '#35213b'], w, h, .1); flecks(ctx, w, h, '#ffe8b1', 44, t * 2);
   label(ctx, 'HERE’S TO A', w / 2, h * .31, w, '#e8efe2'); headline(ctx, 'Bright', w / 2, h * .43, w, '#f7d58c', 100); headline(ctx, 'New Year', w / 2, h * .51, w, '#fff6e7', 76);
-  paragraph(ctx, v.message, w / 2, h * .65, w, '#fff5e3', 25, 4); ctx.textAlign = 'center'; ctx.fillStyle = '#8de0d1'; ctx.font = '700 22px "DM Sans", sans-serif'; ctx.fillText(v.name || 'Your Name', w / 2, h * .83); signature(ctx, w, h);
+  paragraph(ctx, v.message, w / 2, h * .65, w, '#fff5e3', 25, 4); addressPair(ctx, v, w, h, h * .80); signature(ctx, w, h);
 }
 function renderPaperStar(ctx, t, v, w, h) {
   background(ctx, 'art-golden-paper', ['#f5eddd', '#e9ddc9'], w, h, 0);
   ctx.fillStyle = 'rgba(255,250,239,.62)'; ctx.fillRect(w * .1, h * .13, w * .8, h * .73); frame(ctx, w, h, 'rgba(111,57,47,.58)', 28, 22);
   label(ctx, 'A NOTE FOR YOU', w / 2, h * .31, w, '#77513d', 15); headline(ctx, 'With love', w / 2, h * .43, w, '#872b42', 82, 36);
-  paragraph(ctx, v.message, w / 2, h * .59, w, '#433b36', 25, 4); ctx.textAlign = 'center'; ctx.fillStyle = '#285345'; ctx.font = '700 22px "DM Sans", sans-serif'; ctx.fillText(v.name || 'Your Name', w / 2, h * .81); signature(ctx, w, h, false);
+  paragraph(ctx, v.message, w / 2, h * .59, w, '#433b36', 25, 4); addressPair(ctx, v, w, h, h * .77, false); signature(ctx, w, h, false);
 }
 function renderEvergreen(ctx, t, v, w, h) {
   background(ctx, 'art-winter-forest', ['#173f34', '#24372d'], w, h, .24); frame(ctx, w, h, 'rgba(245,213,155,.72)', 30, 24);
   drawPine(ctx, w * .19, h * .38, .38, '#10372f'); drawPine(ctx, w * .81, h * .39, .42, '#10372f');
   label(ctx, 'SEASON’S GREETINGS', w / 2, h * .3, w, '#f1d99e', 15); headline(ctx, 'Joy', w / 2, h * .49, w, '#fff5dd', 105);
-  paragraph(ctx, v.message, w / 2, h * .63, w, '#fff8e9', 25, 4); ctx.textAlign = 'center'; ctx.fillStyle = '#efd39c'; ctx.font = '700 22px "DM Sans", sans-serif'; ctx.fillText(v.name || 'Your Name', w / 2, h * .82); signature(ctx, w, h);
+  paragraph(ctx, v.message, w / 2, h * .63, w, '#fff8e9', 25, 4); addressPair(ctx, v, w, h, h * .77); signature(ctx, w, h);
 }
 function renderNewYearCard(ctx, t, v, w, h) {
   background(ctx, 'art-new-year', ['#112044', '#6a2b49'], w, h, .08); frame(ctx, w, h, 'rgba(244,206,126,.8)', 32, 8);
   label(ctx, 'A FRESH CHAPTER', w / 2, h * .3, w, '#9ce1d0', 15); headline(ctx, '2027', w / 2, h * .47, w, '#f6d58f', 112);
-  paragraph(ctx, v.message, w / 2, h * .61, w, '#fff7e6', 27, 4); ctx.textAlign = 'center'; ctx.fillStyle = '#a5e3d7'; ctx.font = '700 22px "DM Sans", sans-serif'; ctx.fillText(v.name || 'Your Name', w / 2, h * .81); signature(ctx, w, h);
+  paragraph(ctx, v.message, w / 2, h * .61, w, '#fff7e6', 27, 4); addressPair(ctx, v, w, h, h * .76); signature(ctx, w, h);
 }
 function renderBusinessCard(ctx, t, v, w, h) {
   background(ctx, 'art-golden-paper', ['#f1e6d5', '#ded3c0'], w, h, 0); ctx.fillStyle = '#802941'; ctx.fillRect(0, 0, w, h * .19);
   label(ctx, 'WITH GRATITUDE', w / 2, h * .13, w, '#fff1dd', 14); headline(ctx, 'Thank you', w / 2, h * .39, w, '#7d293f', 75, 34); headline(ctx, 'for the trust', w / 2, h * .48, w, '#7d293f', 58, 30);
-  paragraph(ctx, v.message, w / 2, h * .62, w, '#443a38', 24, 4); ctx.textAlign = 'center'; ctx.fillStyle = '#285247'; ctx.font = '700 21px "DM Sans", sans-serif'; ctx.fillText(v.name || 'Your Business', w / 2, h * .83); signature(ctx, w, h, false);
+  paragraph(ctx, v.message, w / 2, h * .62, w, '#443a38', 24, 4); addressPair(ctx, v, w, h, h * .77, false); signature(ctx, w, h, false);
 }
 function renderCelebrate(ctx, t, v, w, h) {
   background(ctx, 'art-hearth', ['#85283e', '#12473d'], w, h, .24); confetti(ctx, w, h, t * .7);
   const pulse = 1 + Math.sin(t * 2) * .012; ctx.save(); ctx.translate(w / 2, h * .43); ctx.scale(pulse, pulse); ctx.textAlign = 'center'; ctx.fillStyle = '#fff7e6'; fitLine(ctx, 'Let it glow', '"Playfair Display", Georgia, serif', w * .84, 75, 34, 600); ctx.fillText('Let it glow', 0, 0); ctx.restore();
   label(ctx, 'THE GOOD TIMES ARE HERE', w / 2, h * .32, w, '#f7d592', 14); paragraph(ctx, v.message, w / 2, h * .58, w, '#fff8e8', 24, 4);
-  ctx.textAlign = 'center'; ctx.fillStyle = '#d5e9c5'; ctx.font = '700 22px "DM Sans", sans-serif'; ctx.fillText(v.name || 'Your Name', w / 2, h * .83); signature(ctx, w, h);
+  addressPair(ctx, v, w, h, h * .77); signature(ctx, w, h);
 }
 function renderPoster(ctx, t, v, w, h) {
   background(ctx, 'art-winter-forest', ['#152a38', '#204d54'], w, h, .2); frame(ctx, w, h, 'rgba(236,226,196,.62)', 37, 2);
-  label(ctx, 'A SMALL NOTE FOR', w / 2, h * .31, w, '#d4e8cf', 15); headline(ctx, v.name || 'You', w / 2, h * .45, w, '#fff2d6', 90, 38);
-  paragraph(ctx, v.message, w / 2, h * .59, w, '#fff9ec', 27, 4); label(ctx, 'WISHING YOU BRIGHT DAYS', w / 2, h * .81, w, '#e5c889', 12); signature(ctx, w, h);
+  label(ctx, 'A PERSONAL GREETING', w / 2, h * .31, w, '#d4e8cf', 15); headline(ctx, 'Warm wishes', w / 2, h * .45, w, '#fff2d6', 82, 38);
+  paragraph(ctx, v.message, w / 2, h * .59, w, '#fff9ec', 27, 4); addressPair(ctx, v, w, h, h * .76); label(ctx, 'WISHING YOU BRIGHT DAYS', w / 2, h * .85, w, '#e5c889', 12); signature(ctx, w, h);
 }
 function renderNewYearPoster(ctx, t, v, w, h) {
   background(ctx, 'art-new-year', ['#102044', '#3d1d3c'], w, h, .12); flecks(ctx, w, h, '#ffebb7', 45, t * 3);
   label(ctx, 'CLOSE THE CHAPTER', w / 2, h * .29, w, '#91dfd0', 14); headline(ctx, 'Begin again.', w / 2, h * .45, w, '#f4d187', 77, 33);
-  paragraph(ctx, v.message, w / 2, h * .61, w, '#fff6e2', 26, 4); ctx.textAlign = 'center'; ctx.fillStyle = '#fff3dc'; ctx.font = '700 22px "DM Sans", sans-serif'; ctx.fillText(v.name || 'Your Name', w / 2, h * .81); signature(ctx, w, h);
+  paragraph(ctx, v.message, w / 2, h * .61, w, '#fff6e2', 26, 4); addressPair(ctx, v, w, h, h * .76); signature(ctx, w, h);
 }
 
 export const TEMPLATES = [
