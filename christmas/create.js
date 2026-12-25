@@ -1,4 +1,4 @@
-import { getTemplate, renderTemplate } from './templates.js';
+import { ensureTemplateArt, getTemplate, renderTemplate } from './templates.js';
 
 const qs = new URLSearchParams(location.search);
 const template = getTemplate(qs.get('template'));
@@ -128,15 +128,23 @@ function setExportProgress(percent, detail) {
   document.getElementById('progress-detail').textContent = detail;
 }
 function hideExportProgress() { document.getElementById('export-progress').hidden = true; }
-function exportImage() {
+async function exportImage() {
+  const button = document.getElementById('download-button');
+  button.disabled = true;
+  exportMessage.textContent = 'Preparing the full artwork…';
+  try { await ensureTemplateArt(template); }
+  catch (_) { button.disabled = false; exportMessage.textContent = 'The artwork did not finish loading. Check your connection and try the download again.'; return; }
   draw(0, finalCtx);
   finalCanvas.toBlob(blob => {
+    button.disabled = false;
     if (!blob) { exportMessage.textContent = 'This browser could not create the image. Try a current version of Chrome or Safari.'; return; }
     state.lastBlob = blob; state.lastMime = 'image/png'; state.lastFilename = `eml-christmas-${template.id}.png`;
     downloadBlob(blob, state.lastFilename); exportMessage.textContent = 'Your PNG is downloaded and ready to send.';
   }, 'image/png');
 }
 async function exportVideo() {
+  try { await ensureTemplateArt(template); }
+  catch (_) { exportMessage.textContent = 'The artwork did not finish loading. Check your connection and try the video again.'; return; }
   const mime = mimeType();
   if (!finalCanvas.captureStream || !mime) {
     draw(0, finalCtx); finalCanvas.toBlob(blob => {
@@ -263,10 +271,23 @@ document.getElementById('logo-field').addEventListener('change', event => {
   const file = event.currentTarget.files?.[0]; if (!file) return;
   if (file.size > 6 * 1024 * 1024) { exportMessage.textContent = 'That logo is over 6 MB. Choose a smaller image to keep everything quick.'; event.currentTarget.value = ''; return; }
   const reader = new FileReader();
-  reader.onload = () => { const image = new Image(); image.onload = () => { state.logoImage = image; document.getElementById('logo-name').textContent = file.name; document.getElementById('clear-logo').hidden = false; update(); }; image.src = reader.result; };
+  reader.onerror = () => { exportMessage.textContent = 'This image could not be read. Try a PNG, JPEG, or WebP file.'; };
+  reader.onload = () => {
+    const image = new Image();
+    image.onerror = () => { exportMessage.textContent = 'This image could not be opened. Try a PNG, JPEG, or WebP file.'; };
+    image.onload = () => {
+      state.logoImage = image;
+      document.getElementById('logo-name').textContent = file.name;
+      document.getElementById('logo-preview-image').src = reader.result;
+      document.getElementById('logo-preview').hidden = false;
+      document.getElementById('clear-logo').hidden = false;
+      update();
+    };
+    image.src = reader.result;
+  };
   reader.readAsDataURL(file);
 });
-document.getElementById('clear-logo').addEventListener('click', () => { state.logoImage = null; document.getElementById('logo-field').value = ''; document.getElementById('logo-name').textContent = 'Choose an image from this device'; document.getElementById('clear-logo').hidden = true; update(); });
+document.getElementById('clear-logo').addEventListener('click', () => { state.logoImage = null; document.getElementById('logo-field').value = ''; document.getElementById('logo-name').textContent = 'Choose an image from this device'; document.getElementById('logo-preview-image').removeAttribute('src'); document.getElementById('logo-preview').hidden = true; document.getElementById('clear-logo').hidden = true; update(); });
 window.addEventListener('eml-art-ready', () => { draw(); if (currentStep === 2) draw(0, finalCtx); });
 update(); startPreview();
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));

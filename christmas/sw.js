@@ -1,4 +1,4 @@
-const CACHE = 'eml-christmas-studio-v9';
+const CACHE = 'eml-christmas-studio-v10';
 const SHELL = [
   './', './index.html', './styles.css', './gallery.js', './create.html', './create.css', './create.js', './templates.js',
   './manifest.webmanifest', './assets/icon.png', './assets/ets-logo.png', './assets/christmas-studio-social-og.jpg',
